@@ -3,9 +3,11 @@ name: Daily data update
 # Target: one update every day at 08:00 Norwegian time (Europe/Oslo).
 # GitHub's own scheduler can start jobs hours late, so the most reliable trigger is an
 # external call to this workflow's workflow_dispatch endpoint at 08:00 with
-# inputs {"scheduled": "true"}. The two cron entries below are the fallback: 06:01 UTC is
-# 08:01 in summer (CEST), 07:01 UTC is 08:01 in winter (CET). The "Decide" step makes sure
-# only one update runs per day, never before 08:00 Norwegian time.
+# inputs {"scheduled": "true"}. The cron entries below are the fallback: 06:01 UTC is
+# 08:01 in summer (CEST), 07:01 UTC is 08:01 in winter (CET), and four more attempts later in
+# the day, because GitHub delays scheduled runs by many hours (or drops them) when busy.
+# The "Decide" step makes sure there is only one update per daily 08:00 slot; a run that
+# finds nothing to do ends in about 15 seconds.
 #
 # Security: every action is pinned to an exact commit (Dependabot proposes updates, see
 # .github/dependabot.yml). The build job, which handles data from outside sources, can only
@@ -15,6 +17,7 @@ on:
   schedule:
     - cron: "1 6 * * *"
     - cron: "1 7 * * *"
+    - cron: "23 10,13,17,21 * * *"
   workflow_dispatch:
     inputs:
       scheduled:

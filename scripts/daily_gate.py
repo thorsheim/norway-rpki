@@ -7,8 +7,11 @@ Rules:
   * push                       -> nothing (the pages are redeployed with the existing data)
   * manual run (workflow_dispatch without scheduled=true) -> every country
   * scheduled run (cron, or workflow_dispatch with scheduled=true)
-        -> only after 08:00 Norwegian time, and only countries whose data has not been
-           updated since 08:00 today (so a country that failed earlier is retried)
+        -> only countries whose data is older than the latest 08:00 (Norwegian time) slot:
+           today's 08:00 once that has passed, otherwise yesterday's. So there is never more
+           than one update per day, an update never starts the day before its slot, and a
+           run that GitHub starts very late (even after midnight) still catches up on a
+           missed day; a country that failed earlier is retried.
 """
 import datetime as dt
 import json
@@ -38,10 +41,10 @@ if not scheduled:
     out(list(DATA), f"{event}: manual run, build every country")
 
 now = dt.datetime.now(OSLO)
-if now.hour < UPDATE_HOUR:
-    out([], f"scheduled run at {now:%H:%M} Norwegian time is before {UPDATE_HOUR:02d}:00; skipping")
-
-today_slot = now.replace(hour=UPDATE_HOUR, minute=0, second=0, microsecond=0)
+slot = now.replace(hour=UPDATE_HOUR, minute=0, second=0, microsecond=0)
+if now < slot:  # before 08:00: the slot that counts is yesterday's
+    slot = (slot - dt.timedelta(days=1)).replace(hour=UPDATE_HOUR)
+today_slot = slot
 todo = []
 for cc, d in DATA.items():
     try:
@@ -55,5 +58,5 @@ for cc, d in DATA.items():
         print(f"{cc}: last update {last:%Y-%m-%d %H:%M}; building", file=sys.stderr)
         todo.append(cc)
     else:
-        print(f"{cc}: already updated today at {last:%H:%M}", file=sys.stderr)
+        print(f"{cc}: already updated at {last:%Y-%m-%d %H:%M} (slot {slot:%Y-%m-%d %H:%M})", file=sys.stderr)
 out(todo, f"scheduled run at {now:%H:%M} Norwegian time")
