@@ -4,7 +4,8 @@
 Collects:
   * every validated ROA and ASPA (rpki-client console, rpki.json, all five RIR trust anchors)
   * the country's ASNs (RIPEstat country-resource-list + ipverse asn-info registry country)
-  * exact announcements per ASN (RIPEstat announced-prefixes, RIS, >=10 peers, last 24h)
+  * exact announcements per ASN (RIPE RIS whois dumps, routes seen by >=10 RIS peers; falls back
+    to RIPEstat announced-prefixes, >=10 peers in the last 24h, if the dumps cannot be fetched)
   * upstream-side neighbours per routed ASN (RIPEstat asn-neighbours)
   * publication hosts of each ASN's ROAs/ASPAs (rpki-client console AS pages)
 
@@ -20,6 +21,7 @@ import argparse
 import collections
 import csv
 import datetime as dt
+import email.utils
 import hashlib
 import io
 import ipaddress as ip
@@ -65,6 +67,9 @@ def _count(url, nbytes):
         t["requests"] += 1
         t["bytes"] += nbytes
 
+
+RIS_DUMPS = ["https://www.ris.ripe.net/dumps/riswhoisdump.IPv4.gz",
+             "https://www.ris.ripe.net/dumps/riswhoisdump.IPv6.gz"]
 
 MAX_WIRE = 200 * 1024 * 1024     # largest response accepted as transferred (rpki.json is ~5 MB compressed)
 MAX_BODY = 1024 * 1024 * 1024    # largest response accepted after decompression (rpki.json is ~100 MB)
@@ -114,6 +119,58 @@ def get(url, tries=5, timeout=300, as_json=True):
     raise RuntimeError(f"GET failed after {tries} tries: {url}: {last}")
 
 
+
+
+def parse_ris_dump(text):
+    """{asn: {prefix: peers}} from a RIS whois dump: 'origin<TAB>prefix<TAB>peers' lines, '%' lines
+    are comments. An origin written as a set ({a,b}) counts for each member."""
+    out = collections.defaultdict(dict)
+    for line in text.splitlines():
+        if not line or line.startswith("%"):
+            continue
+        parts = line.split()
+        if len(parts) < 3:
+            continue
+        try:
+            prefix, peers = str(ip.ip_network(parts[1], strict=False)), int(parts[2])
+        except ValueError:
+            continue
+        for a in re.findall(r"\d+", parts[0]):
+            a = int(a)
+            out[a][prefix] = max(peers, out[a].get(prefix, 0))
+    return out
+
+
+def load_ris(cache_file=None):
+    """Announced prefixes per ASN (seen by >= MIN_PEERS RIS peers) from the two RIS whois dumps,
+    downloaded once per run and cached for the other countries. Returns ({asn: [prefixes]}, time)."""
+    if cache_file and os.path.exists(cache_file):
+        c = json.load(open(cache_file))
+        return {int(a): p for a, p in c["asns"].items()}, c["time"]
+    ann, times = collections.defaultdict(list), []
+    for url in RIS_DUMPS:
+        req = urllib.request.Request(url, headers={"User-Agent": UA})
+        try:
+            with urllib.request.urlopen(req, timeout=600) as r:
+                raw = r.read(MAX_WIRE + 1)
+                lm = r.headers.get("Last-Modified")
+        except Exception:
+            _count(url, 0)
+            raise
+        _count(url, len(raw))
+        if len(raw) > MAX_WIRE:
+            raise TooLarge(url)
+        for a, ps in parse_ris_dump(_gunzip(raw, MAX_BODY).decode("utf-8", "replace")).items():
+            ann[a] += [p for p, n in ps.items() if n >= MIN_PEERS]
+        if lm:
+            times.append(email.utils.parsedate_to_datetime(lm).astimezone(dt.timezone.utc))
+    if sum(len(v) for v in ann.values()) < 500000:  # the full table is ~1.2 M IPv4 + ~0.3 M IPv6 routes
+        raise RuntimeError("RIS dumps look truncated")
+    when = (min(times) if times else dt.datetime.now(dt.timezone.utc)).strftime("%Y-%m-%dT%H:%M:%S")
+    if cache_file:
+        json.dump({"time": when, "asns": ann}, open(cache_file, "w"))
+    return dict(ann), when
+
 def pmap(fn, items, workers=6):
     with ThreadPoolExecutor(workers) as ex:
         return list(ex.map(fn, items))
@@ -152,7 +209,7 @@ def rov(idx, prefix, origin):
 MAX_REUSE = 0.10  # give up if RIPEstat fails for more than 10% of the networks
 
 
-def collect(prev_rows=(), prev_state=None, rpki_file=None, asinfo_file=None):
+def collect(prev_rows=(), prev_state=None, rpki_file=None, asinfo_file=None, ris_file=None):
     now = dt.datetime.now(dt.timezone.utc)
     prev_asns = (prev_state or {}).get("asns", {})
     prev_up = {str(r["asn"]): r.get("upstreams_seen", "") for r in prev_rows}
@@ -211,8 +268,15 @@ def collect(prev_rows=(), prev_state=None, rpki_file=None, asinfo_file=None):
             reused["announced"].append(a)
             return a, sorted((prev_asns.get(str(a)) or {}).get("ann") or {}), None
 
-    log("announced prefixes")
-    ann = {a: (p, qt) for a, p, qt in pmap(announced, universe)}
+    try:
+        ris, ris_time = load_ris(ris_file)
+        log(f"announced prefixes: RIS whois dumps ({ris_time})")
+        ann = {a: (sorted(ris.get(a, [])), ris_time) for a in universe}
+        ann_source = "ris-dumps"
+    except Exception as e:  # dumps unavailable: one RIPEstat request per ASN, as before
+        log(f"RIS dumps failed ({e}); announced prefixes from RIPEstat per ASN")
+        ann = {a: (p, qt) for a, p, qt in pmap(announced, universe)}
+        ann_source = "ripestat"
     if len(reused["announced"]) > MAX_REUSE * len(universe):
         raise RuntimeError(f"announced-prefixes failed for {len(reused['announced'])} of {len(universe)} ASNs")
 
@@ -289,6 +353,7 @@ def collect(prev_rows=(), prev_state=None, rpki_file=None, asinfo_file=None):
 
     raw = {"meta": {"rpki_buildtime": rpki["metadata"]["buildtime"],
                     "ris_query": next((qt for p, qt in ann.values() if qt), None),
+                    "ann_source": ann_source,
                     "nb_query": next((qt for nb, qt in nbs.values() if qt), None),
                     "generated": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
                     "global_vrps": len(rpki["roas"]), "global_aspas": len(rpki.get("aspas", [])),
@@ -682,7 +747,7 @@ def attach_changes(rows, F, ASP, events, prev_rows, prev_state, cur_state):
 def sources():
     return [
     {"name": "rpki-client console", "url": "https://console.rpki-client.org/", "what": "All validated ROAs (VRPs) and ASPAs from the five RIR trust anchors (rpki.json), plus each ASN's object page, used for where the objects are published.", "time": "rpki_buildtime"},
-    {"name": "RIPEstat announced-prefixes", "url": "https://stat.ripe.net/docs/data-api/api-endpoints/announced-prefixes", "what": "Exact prefixes each ASN announces, as seen by RIPE RIS route collectors (at least 10 RIS peers, last 24 hours).", "time": "ris_query"},
+    {"name": "RIPE RIS whois dumps", "url": "https://ris.ripe.net/docs/ris-whois/", "what": "Exact prefixes each ASN announces: every route the RIPE RIS route collectors see, counting routes seen by at least 10 RIS peers. Two files per run, shared by all countries (RIPEstat announced-prefixes is the fallback).", "time": "ris_query"},
     {"name": "RIPEstat asn-neighbours", "url": "https://stat.ripe.net/docs/data-api/api-endpoints/asn-neighbours", "what": "Neighbours seen on the upstream side of each routed ASN in RIS AS paths, compared with ASPA provider sets.", "time": "nb_query"},
     {"name": "RIPEstat country-resource-list", "url": "https://stat.ripe.net/docs/data-api/api-endpoints/country-resource-list", "what": f"ASNs that RIPE NCC has delegated to {C.get('in', C['name'])} ({CC}).", "time": None},
     {"name": "ipverse asn-info", "url": "https://github.com/ipverse/asn-info", "what": f"Network names for every ASN, and ASNs whose registry country is {CC} (added to the RIPE NCC list).", "time": None},
@@ -735,6 +800,7 @@ def main():
     ap.add_argument("--country", default="NO", choices=sorted(COUNTRIES))
     ap.add_argument("--rpki-file", help="cache for rpki.json, shared between countries in one run")
     ap.add_argument("--asinfo-file", help="cache for the ipverse as.csv, shared between countries in one run")
+    ap.add_argument("--ris-file", help="cache for the parsed RIS whois dumps, shared between countries in one run")
     ap.add_argument("--from-raw")
     ap.add_argument("--save-raw")
     args = ap.parse_args()
@@ -746,7 +812,7 @@ def main():
     prev_rows = rd(px + "asns_rpki.json", [])
     prev_meta = rd("meta.json", {})
     prev_state = rd("state.json", None)
-    raw = json.load(open(args.from_raw)) if args.from_raw else collect(prev_rows, prev_state, args.rpki_file, args.asinfo_file)
+    raw = json.load(open(args.from_raw)) if args.from_raw else collect(prev_rows, prev_state, args.rpki_file, args.asinfo_file, args.ris_file)
     if args.save_raw:
         json.dump(raw, open(args.save_raw, "w"))
     if prev_state is None and prev_rows:

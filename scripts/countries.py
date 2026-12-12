@@ -13,6 +13,8 @@ COUNTRIES = {  # order of the country switcher
     "EE": {"name": "Estonia", "adj": "Estonian", "tz": "Europe/Tallinn"},
     "LV": {"name": "Latvia", "adj": "Latvian", "tz": "Europe/Riga"},
     "LT": {"name": "Lithuania", "adj": "Lithuanian", "tz": "Europe/Vilnius"},
+    "IE": {"name": "Ireland", "adj": "Irish", "tz": "Europe/Dublin"},
+    "NL": {"name": "Netherlands", "in": "the Netherlands", "adj": "Dutch", "tz": "Europe/Amsterdam"},
     "CZ": {"name": "Czech Republic", "in": "the Czech Republic", "adj": "Czech", "tz": "Europe/Prague"},
 }
 

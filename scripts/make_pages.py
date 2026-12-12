@@ -38,12 +38,14 @@ def flag_cz():
     return "data:image/svg+xml," + urllib.parse.quote(svg, safe="/:=' ")
 
 
-def tricolour(top, mid, bottom, stripes=(1, 1, 1), border=False):
-    """Horizontal striped flag (Estonia, Latvia, Lithuania); stripe heights in proportion."""
+def tricolour(top, mid, bottom, stripes=(1, 1, 1), border=False, vertical=False):
+    """Striped flag: horizontal (Estonia, Latvia, Lithuania, Netherlands) or vertical (Ireland,
+    first colour at the hoist); stripe sizes in proportion."""
     total, y, rects = sum(stripes), 0.0, ""
     for colour, h in zip((top, mid, bottom), stripes):
         hh = 32 * h / total
-        rects += f"<rect y='{y:.2f}' width='32' height='{hh + 0.05:.2f}' fill='{colour}'/>"
+        rects += (f"<rect x='{y:.2f}' width='{hh + 0.05:.2f}' height='32' fill='{colour}'/>" if vertical else
+                  f"<rect y='{y:.2f}' width='32' height='{hh + 0.05:.2f}' fill='{colour}'/>")
         y += hh
     svg = ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><clipPath id='r'><rect width='32' height='32' rx='7'/></clipPath>"
            f"<g clip-path='url(#r)'>{rects}</g>"
@@ -60,6 +62,8 @@ FLAGS = {
     "EE": tricolour("#0072ce", "#000", "#fff", border=True),
     "LV": tricolour("#9e3039", "#fff", "#9e3039", stripes=(2, 1, 2)),
     "LT": tricolour("#fdb913", "#006a44", "#c1272d"),
+    "IE": tricolour("#169b62", "#fff", "#ff883e", vertical=True),
+    "NL": tricolour("#ae1c28", "#fff", "#21468b"),
     "CZ": flag_cz(),
 }
 

@@ -72,7 +72,7 @@ jobs:
             ok=""
             for attempt in 1 2; do
               echo "::group::$cc attempt $attempt"
-              python scripts/build_data.py --country $cc --out $out --rpki-file "$RUNNER_TEMP/rpki.json" --asinfo-file "$RUNNER_TEMP/as.csv" && ok=1
+              python scripts/build_data.py --country $cc --out $out --rpki-file "$RUNNER_TEMP/rpki.json" --asinfo-file "$RUNNER_TEMP/as.csv" --ris-file "$RUNNER_TEMP/ris.json" && ok=1
               echo "::endgroup::"
               [ -n "$ok" ] && break
               echo "$cc attempt $attempt failed"; [ $attempt -lt 2 ] && sleep 300

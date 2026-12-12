@@ -556,7 +556,7 @@ window.dash = (function () {
       <h3>Where the data comes from</h3>
       <ul>
         <li><b>Which ASNs are {{ADJ}}:</b> ASNs delegated to {{NAME_IN}} by RIPE NCC (RIPEstat country resource list), plus ASNs whose registry country is {{CC}} in the ipverse <i>asn-info</i> dataset.</li>
-        <li><b>What each AS announces:</b> exact prefixes from RIPEstat <i>announced-prefixes</i> (RIPE RIS), counting only routes seen by at least 10 RIS peers during the last day.</li>
+        <li><b>What each AS announces:</b> exact prefixes from the RIPE RIS whois dumps, which list every route the RIS route collectors see, counting only routes seen by at least 10 RIS peers. Until 12 December 2026 the dashboard used RIPEstat <i>announced-prefixes</i> (at least 10 peers during the last day); a comparison gave the same prefixes for 99.6% of routes and the same routed status for every ASN.</li>
         <li><b>ROAs and ASPAs:</b> the complete validated output (<i>rpki.json</i>) of the rpki-client console, covering all five RIR trust anchors. The time of the build is in Sources.</li>
         <li><b>Upstream-side neighbours:</b> RIPEstat <i>asn-neighbours</i> (left neighbours in RIS AS paths), with the number of RIS peers that see each link.</li>
         <li><b>Where ROAs are published:</b> the publication point (SIA) of every ROA and ASPA object on each ASN's rpki-client console page. Hosts are grouped as RIR/NIR-hosted CAs (e.g. rpki.ripe.net), delegated CAs that publish through an RIR service (RIPE NCC Publication as a Service, ARIN Repository Publication Service), and delegated CAs with their own or a third-party publication server.</li>
@@ -573,8 +573,8 @@ window.dash = (function () {
       </ul>
       <h3>Data volume and requests</h3>
       <ul>
-        <li><b>Per daily update:</b> one RIPEstat request per registered ASN (announced prefixes) and one per routed ASN (neighbours), plus the country list; at most six at a time, each tagged with a <i>sourceapp</i> and a User-Agent naming this dashboard.</li>
-        <li><b>Shared downloads:</b> the worldwide ROA/ASPA dataset (<i>rpki.json</i>) and the ipverse ASN list are downloaded once per daily run, compressed where the server supports it, and shared by all countries.</li>
+        <li><b>Per daily update:</b> one RIPEstat request per routed ASN (neighbours), plus the country list; at most six at a time, each tagged with a <i>sourceapp</i> and a User-Agent naming this dashboard.</li>
+        <li><b>Shared downloads:</b> the worldwide ROA/ASPA dataset (<i>rpki.json</i>), the two RIPE RIS whois dumps (every announced route) and the ipverse ASN list are downloaded once per daily run, compressed where the server supports it, and shared by all countries.</li>
         <li><b>Publication points:</b> an ASN's rpki-client console page is fetched only when its ROAs or ASPA changed, plus once every 14 days per ASN (staggered); otherwise the previous result is reused.</li>
         <li><b>Visitors</b> never reach the data sources: the site is static files on GitHub Pages.</li>
         <li id="traffic-line" hidden></li>
@@ -1547,7 +1547,7 @@ window.dash = (function () {
   // ---------- Method: measured requests and bytes of the last update
   let runSummary = null;
   fetch('/run.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => { runSummary = j; renderTraffic(); }).catch(() => {});
-  const HOSTS = { 'stat.ripe.net': 'RIPEstat', 'console.rpki-client.org': 'rpki-client console', 'raw.githubusercontent.com': 'ipverse (GitHub)' };
+  const HOSTS = { 'stat.ripe.net': 'RIPEstat', 'www.ris.ripe.net': 'RIPE RIS dumps', 'console.rpki-client.org': 'rpki-client console', 'raw.githubusercontent.com': 'ipverse (GitHub)' };
   const mb = (b) => b >= 1e6 ? (b / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' kB';
   const hostList = (hosts) => Object.entries(hosts || {}).sort((a, b) => b[1].requests - a[1].requests)
     .map(([h, v]) => `${HOSTS[h] || String(h).replace(/[^a-z0-9.-]/gi, '')} ${fmtN(v.requests)} request${v.requests === 1 ? '' : 's'} (${mb(v.bytes)})`).join(', ');

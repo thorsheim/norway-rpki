@@ -1,7 +1,7 @@
-# RPKI: ROA & ASPA posture in the Nordic and Baltic countries and the Czech Republic
+# RPKI: ROA & ASPA posture in the Nordic and Baltic countries, Ireland, the Netherlands and the Czech Republic
 
 Public dashboards showing RPKI deployment for every ASN in Norway, Sweden, Finland,
-Denmark, Iceland, Estonia, Latvia, Lithuania and the Czech Republic: route-origin validity of every announcement, ROA quality (maxLength exposure,
+Denmark, Iceland, Estonia, Latvia, Lithuania, Ireland, the Netherlands and the Czech Republic: route-origin validity of every announcement, ROA quality (maxLength exposure,
 leftover ROAs) and ASPA records compared with observed upstreams.
 
 | Country | Dashboard | Data |
@@ -14,6 +14,8 @@ leftover ROAs) and ASPA records compared with observed upstreams.
 | Estonia | https://rpki.thorsheim.net/ee/ | `docs/ee/data/` |
 | Latvia | https://rpki.thorsheim.net/lv/ | `docs/lv/data/` |
 | Lithuania | https://rpki.thorsheim.net/lt/ | `docs/lt/data/` |
+| Ireland | https://rpki.thorsheim.net/ie/ | `docs/ie/data/` |
+| Netherlands | https://rpki.thorsheim.net/nl/ | `docs/nl/data/` |
 | Czech Republic | https://rpki.thorsheim.net/cz/ | `docs/cz/data/` |
 
 **Country overview:** https://rpki.thorsheim.net/overview/ (formerly /nordic/, which redirects) ranks the countries side by side
@@ -32,8 +34,10 @@ retries only the countries that did not update.
   (downloaded once per run and shared by all countries).
 - **The country's ASNs:** RIPEstat `country-resource-list` for the country code, plus ASNs
   with that registry country in [ipverse/asn-info](https://github.com/ipverse/asn-info).
-- **Announcements:** RIPEstat `announced-prefixes` (RIPE RIS), routes seen by at least
-  10 RIS peers during the last 24 hours.
+- **Announcements:** the RIPE RIS whois dumps (`riswhoisdump.IPv4.gz` / `.IPv6.gz`), routes
+  seen by at least 10 RIS peers; downloaded once per run. RIPEstat `announced-prefixes`
+  (at least 10 peers in the last 24 hours) is the fallback if the dumps cannot be fetched.
+  `scripts/compare_ris.py` (workflow "Compare RIS dumps") checks that both give the same result.
 - **Upstream-side neighbours:** RIPEstat `asn-neighbours`.
 
 Every announcement is validated per RFC 6811 against every VRP worldwide.
