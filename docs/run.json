@@ -1,136 +1,136 @@
 {
  "countries": {
   "NO": {
-   "generated": "2026-12-12T21:30:04Z",
-   "requests": 350,
-   "bytes": 15645572,
-   "seconds": 135,
+   "generated": "2026-12-13T20:52:11Z",
+   "requests": 343,
+   "bytes": 15465413,
+   "seconds": 78,
    "pub_pages": {
-    "fetched": 26,
-    "reused": 257
+    "fetched": 20,
+    "reused": 263
    }
   },
   "SE": {
-   "generated": "2026-12-12T21:32:20Z",
+   "generated": "2026-12-13T20:53:29Z",
    "requests": 706,
-   "bytes": 516866,
-   "seconds": 111,
+   "bytes": 513875,
+   "seconds": 95,
    "pub_pages": {
-    "fetched": 34,
-    "reused": 493
+    "fetched": 33,
+    "reused": 494
    }
   },
   "FI": {
-   "generated": "2026-12-12T21:34:11Z",
-   "requests": 314,
-   "bytes": 183452,
-   "seconds": 53,
+   "generated": "2026-12-13T20:55:04Z",
+   "requests": 320,
+   "bytes": 187435,
+   "seconds": 38,
    "pub_pages": {
-    "fetched": 17,
-    "reused": 194
+    "fetched": 23,
+    "reused": 188
    }
   },
   "DK": {
-   "generated": "2026-12-12T21:35:04Z",
-   "requests": 370,
-   "bytes": 222511,
-   "seconds": 65,
+   "generated": "2026-12-13T20:55:42Z",
+   "requests": 362,
+   "bytes": 219249,
+   "seconds": 45,
    "pub_pages": {
-    "fetched": 22,
-    "reused": 261
+    "fetched": 15,
+    "reused": 268
    }
   },
   "IS": {
-   "generated": "2026-12-12T21:36:09Z",
-   "requests": 77,
-   "bytes": 52498,
-   "seconds": 17,
+   "generated": "2026-12-13T20:56:27Z",
+   "requests": 78,
+   "bytes": 53710,
+   "seconds": 21,
    "pub_pages": {
-    "fetched": 4,
-    "reused": 47
+    "fetched": 5,
+    "reused": 46
    }
   },
   "EE": {
-   "generated": "2026-12-12T21:36:25Z",
-   "requests": 215,
-   "bytes": 114046,
-   "seconds": 53,
+   "generated": "2026-12-13T20:56:48Z",
+   "requests": 201,
+   "bytes": 114696,
+   "seconds": 90,
    "pub_pages": {
-    "fetched": 25,
-    "reused": 159
+    "fetched": 13,
+    "reused": 171
    }
   },
   "LV": {
-   "generated": "2026-12-12T21:37:19Z",
+   "generated": "2026-12-13T20:58:18Z",
    "requests": 282,
-   "bytes": 147124,
-   "seconds": 35,
+   "bytes": 146814,
+   "seconds": 47,
    "pub_pages": {
     "fetched": 15,
     "reused": 232
    }
   },
   "LT": {
-   "generated": "2026-12-12T21:37:54Z",
-   "requests": 203,
-   "bytes": 159613,
-   "seconds": 61,
+   "generated": "2026-12-13T20:59:05Z",
+   "requests": 221,
+   "bytes": 174733,
+   "seconds": 54,
    "pub_pages": {
-    "fetched": 7,
-    "reused": 166
+    "fetched": 25,
+    "reused": 148
    }
   },
   "IE": {
-   "generated": "2026-12-12T21:38:54Z",
-   "requests": 226,
-   "bytes": 144082,
-   "seconds": 72,
+   "generated": "2026-12-13T20:59:59Z",
+   "requests": 222,
+   "bytes": 142336,
+   "seconds": 88,
    "pub_pages": {
-    "fetched": 14,
-    "reused": 149
+    "fetched": 11,
+    "reused": 152
    }
   },
   "NL": {
-   "generated": "2026-12-12T21:40:06Z",
-   "requests": 1193,
-   "bytes": 1015772,
-   "seconds": 262,
+   "generated": "2026-12-13T21:01:27Z",
+   "requests": 1201,
+   "bytes": 1024418,
+   "seconds": 325,
    "pub_pages": {
-    "fetched": 89,
-    "reused": 1014
+    "fetched": 94,
+    "reused": 1009
    }
   },
   "CZ": {
-   "generated": "2026-12-12T21:44:28Z",
-   "requests": 644,
-   "bytes": 379590,
-   "seconds": 130,
+   "generated": "2026-12-13T21:06:52Z",
+   "requests": 648,
+   "bytes": 380558,
+   "seconds": 121,
    "pub_pages": {
-    "fetched": 40,
-    "reused": 512
+    "fetched": 43,
+    "reused": 509
    }
   }
  },
  "hosts": {
   "console.rpki-client.org": {
-   "requests": 294,
-   "bytes": 6183274
+   "requests": 298,
+   "bytes": 6015013
   },
   "raw.githubusercontent.com": {
    "requests": 1,
-   "bytes": 2377277
+   "bytes": 2377542
   },
   "stat.ripe.net": {
    "requests": 4283,
-   "bytes": 2962520
+   "bytes": 2968554
   },
   "www.ris.ripe.net": {
    "requests": 2,
-   "bytes": 7058055
+   "bytes": 7062128
   }
  },
- "requests": 4580,
- "bytes": 18581126,
- "seconds": 994,
+ "requests": 4584,
+ "bytes": 18423237,
+ "seconds": 1002,
  "complete": true
 }
