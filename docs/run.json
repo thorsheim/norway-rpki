@@ -1,136 +1,136 @@
 {
  "countries": {
   "NO": {
-   "generated": "2026-12-13T20:52:11Z",
-   "requests": 343,
-   "bytes": 15465413,
-   "seconds": 78,
+   "generated": "2026-12-15T00:23:46Z",
+   "requests": 349,
+   "bytes": 15521120,
+   "seconds": 95,
    "pub_pages": {
-    "fetched": 20,
-    "reused": 263
+    "fetched": 26,
+    "reused": 257
    }
   },
   "SE": {
-   "generated": "2026-12-13T20:53:29Z",
+   "generated": "2026-12-15T00:25:21Z",
    "requests": 706,
-   "bytes": 513875,
-   "seconds": 95,
+   "bytes": 535860,
+   "seconds": 209,
    "pub_pages": {
     "fetched": 33,
     "reused": 494
    }
   },
   "FI": {
-   "generated": "2026-12-13T20:55:04Z",
-   "requests": 320,
-   "bytes": 187435,
-   "seconds": 38,
+   "generated": "2026-12-15T00:28:50Z",
+   "requests": 316,
+   "bytes": 193241,
+   "seconds": 194,
    "pub_pages": {
-    "fetched": 23,
-    "reused": 188
+    "fetched": 17,
+    "reused": 194
    }
   },
   "DK": {
-   "generated": "2026-12-13T20:55:42Z",
-   "requests": 362,
-   "bytes": 219249,
-   "seconds": 45,
+   "generated": "2026-12-15T00:32:03Z",
+   "requests": 371,
+   "bytes": 233286,
+   "seconds": 146,
    "pub_pages": {
-    "fetched": 15,
-    "reused": 268
+    "fetched": 23,
+    "reused": 260
    }
   },
   "IS": {
-   "generated": "2026-12-13T20:56:27Z",
-   "requests": 78,
-   "bytes": 53710,
-   "seconds": 21,
+   "generated": "2026-12-15T00:34:29Z",
+   "requests": 75,
+   "bytes": 54439,
+   "seconds": 18,
    "pub_pages": {
-    "fetched": 5,
-    "reused": 46
+    "fetched": 2,
+    "reused": 49
    }
   },
   "EE": {
-   "generated": "2026-12-13T20:56:48Z",
-   "requests": 201,
-   "bytes": 114696,
-   "seconds": 90,
+   "generated": "2026-12-15T00:34:47Z",
+   "requests": 204,
+   "bytes": 119708,
+   "seconds": 47,
    "pub_pages": {
-    "fetched": 13,
-    "reused": 171
+    "fetched": 17,
+    "reused": 167
    }
   },
   "LV": {
-   "generated": "2026-12-13T20:58:18Z",
-   "requests": 282,
-   "bytes": 146814,
-   "seconds": 47,
+   "generated": "2026-12-15T00:35:34Z",
+   "requests": 292,
+   "bytes": 164644,
+   "seconds": 55,
    "pub_pages": {
-    "fetched": 15,
-    "reused": 232
+    "fetched": 25,
+    "reused": 222
    }
   },
   "LT": {
-   "generated": "2026-12-13T20:59:05Z",
-   "requests": 221,
-   "bytes": 174733,
-   "seconds": 54,
+   "generated": "2026-12-15T00:36:29Z",
+   "requests": 211,
+   "bytes": 178336,
+   "seconds": 81,
    "pub_pages": {
-    "fetched": 25,
-    "reused": 148
+    "fetched": 15,
+    "reused": 158
    }
   },
   "IE": {
-   "generated": "2026-12-13T20:59:59Z",
-   "requests": 222,
-   "bytes": 142336,
-   "seconds": 88,
+   "generated": "2026-12-15T00:37:50Z",
+   "requests": 223,
+   "bytes": 162678,
+   "seconds": 53,
    "pub_pages": {
-    "fetched": 11,
-    "reused": 152
+    "fetched": 12,
+    "reused": 151
    }
   },
   "NL": {
-   "generated": "2026-12-13T21:01:27Z",
-   "requests": 1201,
-   "bytes": 1024418,
-   "seconds": 325,
+   "generated": "2026-12-15T00:38:43Z",
+   "requests": 1192,
+   "bytes": 1070296,
+   "seconds": 302,
    "pub_pages": {
-    "fetched": 94,
-    "reused": 1009
+    "fetched": 88,
+    "reused": 1015
    }
   },
   "CZ": {
-   "generated": "2026-12-13T21:06:52Z",
-   "requests": 648,
-   "bytes": 380558,
-   "seconds": 121,
+   "generated": "2026-12-15T00:43:45Z",
+   "requests": 640,
+   "bytes": 397915,
+   "seconds": 157,
    "pub_pages": {
-    "fetched": 43,
-    "reused": 509
+    "fetched": 34,
+    "reused": 518
    }
   }
  },
  "hosts": {
   "console.rpki-client.org": {
-   "requests": 298,
-   "bytes": 6015013
+   "requests": 293,
+   "bytes": 6092349
   },
   "raw.githubusercontent.com": {
    "requests": 1,
-   "bytes": 2377542
+   "bytes": 2377624
   },
   "stat.ripe.net": {
    "requests": 4283,
-   "bytes": 2968554
+   "bytes": 3105940
   },
   "www.ris.ripe.net": {
    "requests": 2,
-   "bytes": 7062128
+   "bytes": 7055610
   }
  },
- "requests": 4584,
- "bytes": 18423237,
- "seconds": 1002,
+ "requests": 4579,
+ "bytes": 18631523,
+ "seconds": 1357,
  "complete": true
 }
