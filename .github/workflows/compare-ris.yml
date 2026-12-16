@@ -1,9 +1,16 @@
-name: Compare RIS dumps (manual)
+name: Data source checks (manual)
 
-# One-off check: do the RIPE RIS whois dumps give the same announced prefixes per ASN as the
-# RIPEstat announced-prefixes lookups the daily update uses? Read-only: commits nothing.
+# Read-only checks of the data sources; commits nothing.
+#  ris:  do the RIPE RIS whois dumps give the same announced prefixes per ASN as RIPEstat?
+#  orgs: does the RIPE Database organisation lookup work, and what are the counts?
 on:
   workflow_dispatch:
+    inputs:
+      check:
+        description: "Which check"
+        type: choice
+        options: [ris, orgs]
+        default: ris
 
 permissions:
   contents: read
@@ -17,5 +24,9 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: "3.12"
-      - name: Compare
+      - name: RIS dumps vs RIPEstat
+        if: inputs.check == 'ris'
         run: python scripts/compare_ris.py --out "$RUNNER_TEMP/ris_compare.json"
+      - name: RIPE Database organisations
+        if: inputs.check == 'orgs'
+        run: python scripts/check_orgs.py

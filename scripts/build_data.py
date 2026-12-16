@@ -71,6 +71,9 @@ def _count(url, nbytes):
 RIS_DUMPS = ["https://www.ris.ripe.net/dumps/riswhoisdump.IPv4.gz",
              "https://www.ris.ripe.net/dumps/riswhoisdump.IPv6.gz"]
 
+RIPE_DB = {"aut-num": "https://ftp.ripe.net/ripe/dbase/split/ripe.db.aut-num.utf8.gz",
+           "organisation": "https://ftp.ripe.net/ripe/dbase/split/ripe.db.organisation.utf8.gz"}
+
 MAX_WIRE = 200 * 1024 * 1024     # largest response accepted as transferred (rpki.json is ~5 MB compressed)
 MAX_BODY = 1024 * 1024 * 1024    # largest response accepted after decompression (rpki.json is ~100 MB)
 
@@ -171,6 +174,73 @@ def load_ris(cache_file=None):
         json.dump({"time": when, "asns": ann}, open(cache_file, "w"))
     return dict(ann), when
 
+
+def _ripe_objects(text, kind, keys):
+    """Yield {attribute: first value} for each object of one type in a RIPE Database split file."""
+    obj = None
+    for line in text.splitlines():
+        if not line.strip():
+            if obj:
+                yield obj
+            obj = None
+            continue
+        if line[0] in " \t+%#":
+            continue
+        k, _, v = line.partition(":")
+        k = k.strip().lower()
+        if k == kind:
+            obj = {kind: v.strip()}
+        elif obj is not None and k in keys and k not in obj:
+            obj[k] = v.strip()
+    if obj:
+        yield obj
+
+
+def load_orgs(cache_file=None):
+    """{asn: [org handle, org name or None]} for every aut-num in the RIPE Database that names an
+    organisation (its org: attribute), from two public split files downloaded once per run."""
+    if cache_file and os.path.exists(cache_file):
+        return {int(a): v for a, v in json.load(open(cache_file)).items()}
+    texts = {}
+    for kind, url in RIPE_DB.items():
+        req = urllib.request.Request(url, headers={"User-Agent": UA})
+        try:
+            with urllib.request.urlopen(req, timeout=600) as r:
+                raw = r.read(MAX_WIRE + 1)
+        except Exception:
+            _count(url, 0)
+            raise
+        _count(url, len(raw))
+        if len(raw) > MAX_WIRE:
+            raise TooLarge(url)
+        texts[kind] = _gunzip(raw, MAX_BODY).decode("utf-8", "replace")
+    names = {}
+    for o in _ripe_objects(texts["organisation"], "organisation", {"org-name"}):
+        n = o.get("org-name", "")
+        names[o["organisation"].upper()] = None if (not n or n.lower().startswith("dummy")) else n
+    out = {}
+    for o in _ripe_objects(texts["aut-num"], "aut-num", {"org"}):
+        m = re.fullmatch(r"AS(\d+)", o["aut-num"].upper())
+        if m and o.get("org"):
+            h = o["org"].upper()
+            out[int(m.group(1))] = [h, names.get(h)]
+    if len(out) < 10000:  # the RIPE region has ~38,000 aut-nums
+        raise RuntimeError("RIPE Database dump looks truncated")
+    if cache_file:
+        json.dump(out, open(cache_file, "w"))
+    return out
+
+
+def org_key(asn, org):
+    """Group key and display name. Organisation objects with the same name are one organisation
+    (large companies often have several); an ASN with no organisation stands alone."""
+    if not org:
+        return f"AS{asn}", None
+    handle, name = org
+    if name:
+        return "n:" + re.sub(r"[\s,.]+", " ", name.casefold()).strip(), name
+    return "h:" + handle, handle
+
 def pmap(fn, items, workers=6):
     with ThreadPoolExecutor(workers) as ex:
         return list(ex.map(fn, items))
@@ -209,7 +279,7 @@ def rov(idx, prefix, origin):
 MAX_REUSE = 0.10  # give up if RIPEstat fails for more than 10% of the networks
 
 
-def collect(prev_rows=(), prev_state=None, rpki_file=None, asinfo_file=None, ris_file=None):
+def collect(prev_rows=(), prev_state=None, rpki_file=None, asinfo_file=None, ris_file=None, org_file=None):
     now = dt.datetime.now(dt.timezone.utc)
     prev_asns = (prev_state or {}).get("asns", {})
     prev_up = {str(r["asn"]): r.get("upstreams_seen", "") for r in prev_rows}
@@ -253,6 +323,12 @@ def collect(prev_rows=(), prev_state=None, rpki_file=None, asinfo_file=None, ris
             rir_no.add(int(s))
     universe = sorted(ipverse_no | rir_no)
     log("universe:", len(universe), "ASNs")
+    try:
+        orgs = load_orgs(org_file)
+        log(f"organisations: {sum(a in orgs for a in universe)} of {len(universe)} ASNs have one in the RIPE Database")
+    except Exception as e:  # organisations are extra information: carry on without them
+        log(f"RIPE Database organisations failed ({e}); continuing without")
+        orgs = {}
 
     start = (now - dt.timedelta(hours=24)).strftime("%Y-%m-%dT%H:%M:%S")
 
@@ -372,6 +448,7 @@ def collect(prev_rows=(), prev_state=None, rpki_file=None, asinfo_file=None, ris
             "ca": sorted({o[1] for o in ca.get(a, [])}),
             "pubs": ca.get(a, []),
             "pubs_fp": fps.get(a),
+            "org": orgs.get(a),
         }
     return raw
 
@@ -517,7 +594,8 @@ def analyze(raw, prev_rows):
                      "upstreams_seen": ", ".join(f"AS{b}" for b, _ in nb[:6]),
                      "ca_model": ca_model(d["ca"]), "ca_hosts": ";".join(d["ca"]),
                      "vrps_prev": pv.get("vrps"), "aspa_prev": pv.get("aspa"),
-                     "in_rir_list": "yes" if d["ri"] else "no"})
+                     "in_rir_list": "yes" if d["ri"] else "no",
+                     **dict(zip(("org_id", "org_name"), org_key(ai, d.get("org"))))})
         for n, x in L:
             if x["s"] == "I":
                 why = "origin AS not in any covering ROA" if x.get("r") == "origin" else "prefix longer than the ROA maxLength"
@@ -750,6 +828,7 @@ def sources():
     {"name": "RIPE RIS whois dumps", "url": "https://ris.ripe.net/docs/ris-whois/", "what": "Exact prefixes each ASN announces: every route the RIPE RIS route collectors see, counting routes seen by at least 10 RIS peers. Two files per run, shared by all countries (RIPEstat announced-prefixes is the fallback).", "time": "ris_query"},
     {"name": "RIPEstat asn-neighbours", "url": "https://stat.ripe.net/docs/data-api/api-endpoints/asn-neighbours", "what": "Neighbours seen on the upstream side of each routed ASN in RIS AS paths, compared with ASPA provider sets.", "time": "nb_query"},
     {"name": "RIPEstat country-resource-list", "url": "https://stat.ripe.net/docs/data-api/api-endpoints/country-resource-list", "what": f"ASNs that RIPE NCC has delegated to {C.get('in', C['name'])} ({CC}).", "time": None},
+    {"name": "RIPE Database (aut-num and organisation)", "url": "https://ftp.ripe.net/ripe/dbase/split/", "what": "Which organisation holds each ASN (the org: attribute of its aut-num object) and the organisation's name, used to count the organisations behind the ASNs. Two public files per run, shared by all countries; organisation objects with the same name count as one organisation.", "time": None},
     {"name": "ipverse asn-info", "url": "https://github.com/ipverse/asn-info", "what": f"Network names for every ASN, and ASNs whose registry country is {CC} (added to the RIPE NCC list).", "time": None},
     ]
 
@@ -790,7 +869,38 @@ def headline(rows, F, raw):
             "v6_valid_pct": round(100 * s("v6_valid_48s") / max(1, s("v6_48s")), 2),
             "aspa": sum(r["aspa"] == "yes" for r in rows), "aspa_routed": sum(r["aspa"] == "yes" for r in R),
             "high": sum(f["severity"] == "High" for f in F),
-            "high_routed": sum(f["severity"] == "High" and f["asn"] in {r["asn"] for r in R} for f in F)}
+            "high_routed": sum(f["severity"] == "High" and f["asn"] in {r["asn"] for r in R} for f in F),
+            **org_counts(rows, R)}
+
+
+def org_counts(rows, R):
+    """How many organisations hold the ASNs, and how many hold more than one (all / routed)."""
+    reg = collections.Counter(r.get("org_id") or f"AS{r['asn']}" for r in rows)
+    rt = collections.Counter(r.get("org_id") or f"AS{r['asn']}" for r in R)
+    return {"orgs": len(reg), "orgs_routed": len(rt),
+            "multi_orgs": sum(n > 1 for n in reg.values()), "multi_orgs_routed": sum(n > 1 for n in rt.values()),
+            "multi_asns": sum(n for n in reg.values() if n > 1), "multi_asns_routed": sum(n for n in rt.values() if n > 1),
+            "no_org": sum(not r.get("org_name") for r in rows)}
+
+
+def org_table(rows):
+    """Organisations holding more than one of the country's ASNs, largest first."""
+    by = collections.defaultdict(list)
+    for r in rows:
+        if r.get("org_name"):
+            by[r["org_id"]].append(r)
+    out = []
+    for k, rs in by.items():
+        if len(rs) < 2:
+            continue
+        R = [r for r in rs if r["routed"] == "yes"]
+        out.append({"org_id": k, "name": rs[0]["org_name"], "registered": len(rs), "routed": len(R),
+                    "all_valid": sum(r["roa_status"] == "All valid" for r in R),
+                    "aspa": sum(r["aspa"] == "yes" for r in R),
+                    "v4_24s": sum(r["v4_24s"] or 0 for r in R),
+                    "asns": [{"asn": r["asn"], "name": r["name"], "routed": r["routed"], "roa_status": r["roa_status"],
+                              "aspa": r["aspa"]} for r in sorted(rs, key=lambda r: (r["routed"] != "yes", r["asn"]))]})
+    return sorted(out, key=lambda o: (-o["routed"], -o["registered"], o["name"].casefold()))
 
 
 def main():
@@ -801,6 +911,7 @@ def main():
     ap.add_argument("--rpki-file", help="cache for rpki.json, shared between countries in one run")
     ap.add_argument("--asinfo-file", help="cache for the ipverse as.csv, shared between countries in one run")
     ap.add_argument("--ris-file", help="cache for the parsed RIS whois dumps, shared between countries in one run")
+    ap.add_argument("--org-file", help="cache for the RIPE Database organisations, shared between countries in one run")
     ap.add_argument("--from-raw")
     ap.add_argument("--save-raw")
     args = ap.parse_args()
@@ -812,7 +923,7 @@ def main():
     prev_rows = rd(px + "asns_rpki.json", [])
     prev_meta = rd("meta.json", {})
     prev_state = rd("state.json", None)
-    raw = json.load(open(args.from_raw)) if args.from_raw else collect(prev_rows, prev_state, args.rpki_file, args.asinfo_file, args.ris_file)
+    raw = json.load(open(args.from_raw)) if args.from_raw else collect(prev_rows, prev_state, args.rpki_file, args.asinfo_file, args.ris_file, args.org_file)
     if args.save_raw:
         json.dump(raw, open(args.save_raw, "w"))
     if prev_state is None and prev_rows:
@@ -838,6 +949,7 @@ def main():
     dump(px + "findings.json", F)
     dump(px + "changes.json", changes)
     dump(px + "publication.json", publication_table(raw, raw.get("names", {})))
+    dump(px + "orgs.json", org_table(rows))
     chglog = update_changes_log(rd("changes_log.json", {"runs": []}), raw["meta"]["generated"],
                              (prev_state or {}).get("generated"),
                              "partial" if (prev_state or {}).get("partial") else "full", changes) if prev_state else rd("changes_log.json", {"runs": []})
