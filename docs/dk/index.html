@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-vDVRPaOzgOfDkLeeYKRUsgSqrWZH6HaDc5xYeglC3OA=' 'sha256-fxd6E9cqc9YCJ/yPa1i1QxRlYst6CpGJ4roCln8tCgM=' 'sha256-S1YLknaHi76m/Ksw6mJcRl/5KiTaEdA1WWBycmpUq7s='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-OcYdPLmbrYq7QSHDJiNJvKNE1Xtxvw03zFM2wz1lbIc=' 'sha256-5R6S60etzoO88J4t6cH/L4gg82QrqQZJbylbR2Evs7E=' 'sha256-S1YLknaHi76m/Ksw6mJcRl/5KiTaEdA1WWBycmpUq7s='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Denmark RPKI</title>
 <meta name="description" content="Daily status of RPKI route-origin validation (ROA) and ASPA deployment for every Danish ASN, with misconfigurations that put routes at risk.">
@@ -186,7 +186,7 @@ a { color: inherit; }
 // Minimal runtime: loads the published JSON files and offers the small API the page uses.
 window.dash = (function () {
   const files = { asns: 'data/dk_asns_rpki.json', vrps: 'data/dk_vrps.json', aspa: 'data/dk_aspa.json',
-                  findings: 'data/dk_findings.json', history: 'data/history.json', meta: 'data/meta.json', changes: 'data/dk_changes.json', changeslog: 'data/changes_log.json', publication: 'data/dk_publication.json' };
+                  findings: 'data/dk_findings.json', history: 'data/history.json', meta: 'data/meta.json', changes: 'data/dk_changes.json', changeslog: 'data/changes_log.json', publication: 'data/dk_publication.json', orgs: 'data/dk_orgs.json' };
   const state = {}, calcs = {}, subs = [];
   Object.keys(files).forEach(id => { state[id] = { status: 'loading', data: [] }; });
   const notify = () => subs.forEach(f => { try { f(); } catch (e) { console.error(e); } });
@@ -258,6 +258,7 @@ window.dash = (function () {
   <section class="nr-panel" data-panel="overview" id="overview">
     <div class="nr-kpis">
       <div class="nr-kpi"><div class="lab">Routed DK ASNs</div><div class="val" data-source="kpi" data-field="routed" data-row="0">—</div><div class="kd" data-kd="routed"></div><div class="sub">of <span data-source="kpi" data-field="registered" data-row="0">—</span> registered · <span data-source="kpi" data-field="routed_v4" data-row="0">—</span> announce IPv4, <span data-source="kpi" data-field="routed_v6" data-row="0">—</span> IPv6</div></div>
+      <div class="nr-kpi"><div class="lab">Organisations</div><div class="val" data-source="kpi" data-field="orgs" data-row="0">—</div><div class="kd" data-kd="orgs"></div><div class="sub" id="orgs-sub">behind the ASNs</div></div>
       <div class="nr-kpi"><div class="lab">All routes valid</div><div class="val" data-source="kpi" data-field="full_share" data-row="0">—</div><div class="kd" data-kd="full_share"></div><div class="sub">share of routed ASNs</div></div>
       <div class="nr-kpi"><div class="lab">IPv4 space RPKI-valid</div><div class="val" data-source="kpi" data-field="v4_cov" data-row="0">—</div><div class="kd" data-kd="v4_cov"></div><div class="sub">of announced Danish IPv4</div></div>
       <div class="nr-kpi"><div class="lab">IPv6 space RPKI-valid</div><div class="val" data-source="kpi" data-field="v6_cov" data-row="0">—</div><div class="kd" data-kd="v6_cov"></div><div class="sub">of announced Danish IPv6</div></div>
@@ -373,6 +374,24 @@ window.dash = (function () {
         </table>
       </div>
     </div>
+    <div class="nr-card nr-full" id="orgs-card">
+      <h2>Organisations with more than one ASN</h2>
+      <p class="note" id="orgs-note">Which organisation holds each ASN comes from the RIPE Database.</p>
+      <div class="nr-tools"><input class="nr-search" id="org-search" type="search" placeholder="Search organisation or ASN…"><span class="nr-count" id="org-count"></span></div>
+      <div class="nr-tbox short">
+        <table data-source="orgs" data-row-key="org_id" id="org-table">
+          <thead><tr>
+            <th data-field="name"><button>Organisation</button></th>
+            <th data-field="n" class="num"><button>ASNs</button></th>
+            <th data-field="valid_share"><button>Every route valid</button></th>
+            <th data-field="aspa" class="num"><button>ASPA</button></th>
+            <th data-field="asn_list"><button>AS numbers</button></th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
     <div class="nr-card nr-full" id="sources-card">
       <h2>Data sources</h2>
       <p class="note">Everything on this page is computed from these public sources once a day. The times show when the data used in this update was produced. The raw results are linked at the bottom of the page.</p>
@@ -526,6 +545,7 @@ window.dash = (function () {
           <thead><tr>
             <th data-field="asn"><button>ASN</button></th>
             <th data-field="name"><button>Network</button></th>
+            <th data-field="org_name"><button>Organisation</button></th>
             <th data-field="routed"><button>Routed</button></th>
             <th data-field="roa_status"><button>ROA status</button></th>
             <th data-field="prefixes_v4" class="num"><button>v4 pfx</button></th>
@@ -558,6 +578,7 @@ window.dash = (function () {
       <ul>
         <li><b>Which ASNs are Danish:</b> ASNs delegated to Denmark by RIPE NCC (RIPEstat country resource list), plus ASNs whose registry country is DK in the ipverse <i>asn-info</i> dataset.</li>
         <li><b>What each AS announces:</b> exact prefixes from the RIPE RIS whois dumps, which list every route the RIS route collectors see, counting only routes seen by at least 10 RIS peers. Until 12 December 2026 the dashboard used RIPEstat <i>announced-prefixes</i> (at least 10 peers during the last day); a comparison gave the same prefixes for 99.6% of routes and the same routed status for every ASN.</li>
+        <li><b>Organisations:</b> which organisation holds each ASN comes from the RIPE Database (the <i>org:</i> attribute of the ASN's aut-num object and the organisation's name), downloaded once per daily run. Organisation objects with exactly the same name count as one organisation, since large companies often have several; an ASN with no organisation in the RIPE Database counts as one organisation of its own. Subsidiaries under different names count separately.</li>
         <li><b>ROAs and ASPAs:</b> the complete validated output (<i>rpki.json</i>) of the rpki-client console, covering all five RIR trust anchors. The time of the build is in Sources.</li>
         <li><b>Upstream-side neighbours:</b> RIPEstat <i>asn-neighbours</i> (left neighbours in RIS AS paths), with the number of RIS peers that see each link.</li>
         <li><b>Where ROAs are published:</b> the publication point (SIA) of every ROA and ASPA object on each ASN's rpki-client console page. Hosts are grouped as RIR/NIR-hosted CAs (e.g. rpki.ripe.net), delegated CAs that publish through an RIR service (RIPE NCC Publication as a Service, ARIN Repository Publication Service), and delegated CAs with their own or a third-party publication server.</li>
@@ -606,6 +627,14 @@ window.dash = (function () {
   const sevColor = (s) => s === 'High' ? 'var(--cds-chart-status-critical)' : s === 'Medium' ? dash.colors[2] : s === 'Low' ? dash.colors[0] : 'var(--cds-chart-muted)';
 
   // ---------- calculations ----------
+  // Organisations behind a set of ASNs (org_id from the RIPE Database; an ASN with none counts alone)
+  function orgCounts(rows, key) {
+    if (!rows.some(r => r.org_id)) return { [key]: null, [key + '_multi']: null, [key + '_multi_asns']: null };
+    const n = {};
+    rows.forEach(r => { const k = r.org_id || 'AS' + r.asn; n[k] = (n[k] || 0) + 1; });
+    const v = Object.values(n);
+    return { [key]: v.length, [key + '_multi']: v.filter(c => c > 1).length, [key + '_multi_asns']: v.filter(c => c > 1).reduce((a, b) => a + b, 0) };
+  }
   dash.calc('kpi', {
     inputs: ['asns', 'findings'],
     title: 'Headline figures',
@@ -633,7 +662,8 @@ window.dash = (function () {
         high: findings.filter(f => f.severity === 'High').length,
         medium: findings.filter(f => f.severity === 'Medium').length,
         high_routed: findings.filter(f => f.severity === 'High' && routedSet.has(f.asn)).length,
-        medium_routed: findings.filter(f => f.severity === 'Medium' && routedSet.has(f.asn)).length
+        medium_routed: findings.filter(f => f.severity === 'Medium' && routedSet.has(f.asn)).length,
+        ...orgCounts(asns, 'orgs'), ...orgCounts(routed, 'orgs_routed')
       }];
     }
   });
@@ -1046,6 +1076,7 @@ window.dash = (function () {
   document.querySelectorAll('#rec-chips .nr-chip').forEach(b => b.addEventListener('click', () => { recPrio = b.dataset.p; render(); }));
   document.getElementById('rec-cat').addEventListener('change', e => { recCat = e.target.value; render(); });
   setupTable('aspa-table', { sortKey: 'customer', sortDir: 'asc', search: 'aspa-search', numeric: ['provider_count', 'customer'] });
+  setupTable('org-table', { sortKey: 'n', sortDir: 'desc', search: 'org-search', numeric: ['n', 'valid_share', 'aspa'] });
   setupTable('asn-table', { sortKey: 'asn', sortDir: 'asc', search: 'asn-search', numeric: ['asn', 'prefixes_v4', 'prefixes_v6', 'valid', 'notfound', 'invalid', 'valid_pct', 'vrps', 'wide_maxlen_v4', 'loose_maxlen_v4', 'unannounced_vrps', 'high', 'medium', 'chg_total'] });
 
   document.querySelectorAll('#chg-chips .nr-chip').forEach(b => b.addEventListener('click', () => {
@@ -1071,14 +1102,21 @@ window.dash = (function () {
     const k = state('kpi');
     document.querySelectorAll('[data-source="kpi"]').forEach(el => {
       if (k.status === 'ok' && k.data && k.data[0]) {
-        const remap = scope === 'routed' ? { aspa_all: 'aspa_routed', high: 'high_routed', medium: 'medium_routed' } : {};
+        const remap = scope === 'routed' ? { aspa_all: 'aspa_routed', high: 'high_routed', medium: 'medium_routed', orgs: 'orgs_routed' } : {};
         const f = el.dataset.field;
         const v = k.data[0][remap[f] || f];
-        el.textContent = (f === 'full_share' || f === 'v4_cov' || f === 'v6_cov') ? pct(v) : fmt(v);
+        el.textContent = v == null ? '—' : (f === 'full_share' || f === 'v4_cov' || f === 'v6_cov') ? pct(v) : fmt(v);
         el.classList.remove('dash-skeleton');
       } else if (k.status === 'error') { el.textContent = '—'; el.classList.remove('dash-skeleton'); }
       else el.textContent = '—';
     });
+  }
+
+  function renderOrgsSub() {
+    const k = state('kpi'), el = document.getElementById('orgs-sub');
+    if (k.status !== 'ok' || !k.data[0] || k.data[0].orgs == null) return;
+    const p = scope === 'routed' ? 'orgs_routed' : 'orgs', d = k.data[0];
+    el.textContent = `${fmt(d[p + '_multi'])} hold 2+ ASNs (${fmt(d[p + '_multi_asns'])} ASNs)`;
   }
 
   function renderAspaSub() {
@@ -1108,6 +1146,7 @@ window.dash = (function () {
           .map(r => ({ k: '~', g: Math.sign(r.d_cov_v4_pct), t: `${lab(r)}: IPv4 space valid ${fmtN(r.cov_v4_pct - r.d_cov_v4_pct)}% → ${fmtN(r.cov_v4_pct)}%` })) },
       v6_cov: { cur: h.v6_valid_pct, prev: p.v6_valid_pct, dir: 1, pct: true, lines: () => ev(e => e.c === 'route' && v6re.test(e.t)) },
       aspa_all: { cur: R ? h.aspa_routed : h.aspa, prev: R ? p.aspa_routed : p.aspa, dir: 1, pct: false, lines: () => ev(e => e.c === 'aspa') },
+      orgs: { cur: R ? h.orgs_routed : h.orgs, prev: R ? p.orgs_routed : p.orgs, dir: 0, pct: false, lines: () => [] },
       high: { cur: R ? h.high_routed : h.high, prev: R ? p.high_routed : p.high, dir: -1, pct: false, lines: () => ev(e => e.c === 'finding' && /high finding|\(High\)/.test(e.t)) }
     };
     Object.entries(spec).forEach(([k, o]) => {
@@ -1483,7 +1522,7 @@ window.dash = (function () {
   function renderAsns() {
     const s = state('asns'); if (s.status !== 'ok') return;
     drawTable('asn-table', s.data.filter(x => inScope(x.asn)), [
-      { f: 'asn', render: asCell('asn') }, { f: 'name' }, { f: 'routed' }, { f: 'roa_status', render: statusCell },
+      { f: 'asn', render: asCell('asn') }, { f: 'name' }, { f: 'org_name', cls: 'wrap' }, { f: 'routed' }, { f: 'roa_status', render: statusCell },
       { f: 'prefixes_v4', cls: 'num', render: numD('prefixes_v4', 0, 'IPv4 announcements', ['route']) }, { f: 'prefixes_v6', cls: 'num', render: numD('prefixes_v6', 0, 'IPv6 announcements', ['route']) },
       { f: 'valid', cls: 'num', render: numD('valid', 1, 'valid routes', ['route']) }, { f: 'notfound', cls: 'num', render: numD('notfound', -1, 'NotFound routes', ['route']) },
       { f: 'invalid', cls: 'num', render: (td, x) => { numD('invalid', -1, 'invalid routes', ['route', 'finding'])(td, x); if (x.invalid) td.style.color = 'var(--color-bad)'; } },
@@ -1497,8 +1536,38 @@ window.dash = (function () {
     ], { key: 'asn', count: 'asn-count' });
   }
 
+  // ---------- organisations holding more than one ASN (in the current scope) ----------
+  function renderOrgs() {
+    const o = state('orgs'), k = state('kpi'), note = document.getElementById('orgs-note');
+    if (o.status !== 'ok' || k.status !== 'ok' || !k.data[0]) return;
+    const R = scope === 'routed', d = k.data[0], p = R ? 'orgs_routed' : 'orgs';
+    if (d.orgs == null) { note.textContent = 'Organisation data appears after the next daily update.'; return; }
+    const asnsN = R ? d.routed : d.registered;
+    note.textContent = `The ${fmt(asnsN)} ${R ? 'routed ' : ''}ASNs belong to ${fmt(d[p])} organisations, according to the RIPE Database. ` +
+      `${fmt(d[p + '_multi'])} of them hold more than one ${R ? 'routed ' : ''}ASN, ${fmt(d[p + '_multi_asns'])} ASNs together; they are listed here. ` +
+      'ASNs with no organisation in the RIPE Database count as one organisation each. Organisation objects with exactly the same name count as one.';
+    const rows = o.data.map(x => {
+      const list = x.asns.filter(a => !R || a.routed === 'yes');
+      return { ...x, n: list.length, list, asn_list: list.map(a => 'AS' + a.asn).join(', '),
+               valid_share: x.routed ? 100 * x.all_valid / x.routed : -1 };
+    }).filter(x => x.n > 1);
+    drawTable('org-table', rows, [
+      { f: 'name', cls: 'wrap' },
+      { f: 'n', cls: 'num', render: (td, x) => { td.textContent = R ? fmt(x.n) : `${fmt(x.n)} (${fmt(x.routed)} routed)`; } },
+      { f: 'valid_share', render: (td, x) => {
+          if (!x.routed) { td.textContent = 'none routed'; td.style.color = 'var(--color-fg-muted)'; return; }
+          const w = document.createElement('div'); w.className = 'nr-cov';
+          const bar = document.createElement('div'); bar.className = 'bar'; const i = document.createElement('i');
+          i.style.width = x.valid_share + '%'; i.style.background = 'var(--color-ok)'; bar.appendChild(i);
+          const t = document.createElement('span'); t.textContent = `${fmt(x.all_valid)} of ${fmt(x.routed)}`;
+          w.append(bar, t); td.appendChild(w); } },
+      { f: 'aspa', cls: 'num', render: (td, x) => { td.textContent = x.routed ? `${fmt(x.aspa)} of ${fmt(x.routed)}` : '—'; } },
+      { f: 'asn_list', cls: 'wrap', render: (td, x) => { td.textContent = x.asn_list; td.title = x.list.map(a => `AS${a.asn} ${a.name} (${a.roa_status})`).join('\n'); } }
+    ], { key: 'org_id', count: 'org-count' });
+  }
+
   function render() {
-    renderScope(); renderKpi(); renderAspaSub(); renderMeta(); renderKpiDeltas(); renderTraffic();
+    renderScope(); renderKpi(); renderAspaSub(); renderOrgsSub(); renderMeta(); renderKpiDeltas(); renderTraffic(); renderOrgs();
     const cur = (document.querySelector('.nr-tab[aria-selected="true"]') || {}).dataset?.tab || 'overview';
     if (cur === 'overview') {
       renderTrend();

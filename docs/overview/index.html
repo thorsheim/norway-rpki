@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-wM6QAqRNa8SGQvSTTrQEQMMAve8iuz5GxhPjSamBqL0=' 'sha256-S1YLknaHi76m/Ksw6mJcRl/5KiTaEdA1WWBycmpUq7s='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-2PFGw0dwaUgJNPB9oe4k8RJlKaE9Ybe1/xEScmn3AaI=' 'sha256-S1YLknaHi76m/Ksw6mJcRl/5KiTaEdA1WWBycmpUq7s='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RPKI country overview</title>
 <meta name="description" content="RPKI route-origin validation and ASPA deployment in the Nordic and Baltic countries, Ireland, the Netherlands and the Czech Republic, ranked side by side, plus every network with full ROA coverage and ASPA.">
@@ -212,7 +212,7 @@ a { color: inherit; }
 
   <section class="nr-card nr-full" aria-labelledby="h-rank">
     <h2 id="h-rank">Countries ranked</h2>
-    <p class="note" id="rank-note">Ranked by the share of routed networks whose every announcement is RPKI-valid; ties go to the larger share of IPv4 space that is RPKI-valid. Click a column heading to rank by that measure instead (best first). Figures cover routed ASNs only, as on the country pages. Small grey figures are shares: of routes for invalid routes, of routed ASNs otherwise, and per 100 routed ASNs for high findings.</p>
+    <p class="note" id="rank-note">Ranked by the share of routed networks whose every announcement is RPKI-valid; ties go to the larger share of IPv4 space that is RPKI-valid. Click a column heading to rank by that measure instead (best first). Figures cover routed ASNs only, as on the country pages. Organisations (from the RIPE Database) are shown for context and are not part of the ranking. Small grey figures are shares: of routes for invalid routes, of routed ASNs otherwise, and per 100 routed ASNs for high findings.</p>
     <div class="nr-tbox short">
       <table class="nr-rankt">
         <thead><tr id="rank-head"></tr></thead>
@@ -285,6 +285,7 @@ a { color: inherit; }
           aspa: h.aspa_routed, aspa_pct: h.routed ? 100 * h.aspa_routed / h.routed : null,
           full_n: full.length, full_pct: h.routed ? 100 * full.length / h.routed : null,
           high: h.high_routed != null ? h.high_routed : h.high, high_rate: h.routed ? 100 * (h.high_routed != null ? h.high_routed : h.high) / h.routed : null,
+          orgs: h.orgs_routed, multi: h.multi_orgs_routed, multi_asns: h.multi_asns_routed,
           generated: meta.generated
         };
       });
@@ -304,6 +305,9 @@ a { color: inherit; }
     if (best) $('takeaway').append(`Across ${ok.length} countries, `, el('b', { text: fmt(routed) }), ' ASNs are routed. ',
       el('b', { text: best.c.name }), ` leads, with ${pct(best.all_valid_pct)} of its routed networks fully RPKI-valid. `,
       el('b', { text: fmt(full) }), ` networks (${pct(100 * full / Math.max(1, routed))}) have both full ROA coverage and an ASPA.`);
+    const orgs = ok.filter(d => d.orgs != null);
+    if (best && orgs.length === ok.length) $('takeaway').append(' The routed networks belong to ', el('b', { text: fmt(orgs.reduce((s, d) => s + d.orgs, 0)) }),
+      ` organisations, ${fmt(orgs.reduce((s, d) => s + d.multi, 0))} of which hold more than one ASN.`);
   }
 
   // ---------- ranking table ----------
@@ -321,7 +325,8 @@ a { color: inherit; }
   function renderRank(data) {
     const head = $('rank-head'); head.textContent = '';
     head.append(el('th', { class: 'rank-col', scope: 'col' }, el('button', { type: 'button', disabled: '', text: '#' })),
-      el('th', { scope: 'col' }, el('button', { type: 'button', disabled: '', text: 'Country' })));
+      el('th', { scope: 'col' }, el('button', { type: 'button', disabled: '', text: 'Country' })),
+      el('th', { scope: 'col', class: 'num' }, el('button', { type: 'button', disabled: '', text: 'Organisations', title: 'Organisations behind the routed ASNs (RIPE Database); not part of the ranking' })));
     RANK_COLS.forEach(col => {
       const th = el('th', { scope: 'col', class: col.num ? 'num' : null, 'aria-sort': col.key === rankKey ? 'descending' : null });
       const b = el('button', { type: 'button', text: col.label, title: col.best === 'high' ? 'Higher is better' : 'Lower is better' });
@@ -340,12 +345,13 @@ a { color: inherit; }
     const body = $('rank-body'); body.textContent = '';
     ok.forEach((d, i) => {
       const tr = el('tr', {}, el('td', { class: 'rank-col' }, el('span', { class: 'nr-rank' + (i === 0 ? ' r1' : ''), text: String(i + 1) })),
-        el('td', {}, flagCell(d.c), el('span', { class: 'sub', text: `${fmt(d.routed)} routed · ${fmt(d.registered)} registered` })));
+        el('td', {}, flagCell(d.c), el('span', { class: 'sub', text: `${fmt(d.routed)} routed · ${fmt(d.registered)} registered` })),
+        el('td', { class: 'num' }, fmt(d.orgs), el('span', { class: 'sub', text: d.orgs == null ? '' : `${fmt(d.multi)} hold 2+ ASNs` })));
       RANK_COLS.forEach(c => tr.append(el('td', { class: c.num ? 'num' : null }, c.cell(d))));
       body.append(tr);
     });
     miss.forEach(d => body.append(el('tr', {}, el('td', { class: 'rank-col', text: '–' }), el('td', {}, flagCell(d.c)),
-      el('td', { colspan: RANK_COLS.length, class: 'nr-empty', text: 'No data yet: the first update has not finished.' }))));
+      el('td', { colspan: RANK_COLS.length + 1, class: 'nr-empty', text: 'No data yet: the first update has not finished.' }))));
   }
 
   // ---------- networks with full ROA coverage + ASPA ----------

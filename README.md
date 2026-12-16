@@ -39,6 +39,10 @@ retries only the countries that did not update.
   (at least 10 peers in the last 24 hours) is the fallback if the dumps cannot be fetched.
   `scripts/compare_ris.py` (workflow "Compare RIS dumps") checks that both give the same result.
 - **Upstream-side neighbours:** RIPEstat `asn-neighbours`.
+- **Organisations:** the RIPE Database split files `ripe.db.aut-num` and `ripe.db.organisation`
+  (which organisation holds each ASN, and its name), downloaded once per run. Organisation
+  objects with the same name count as one organisation. `scripts/check_orgs.py` (workflow
+  "Data source checks", check `orgs`) shows the counts.
 
 Every announcement is validated per RFC 6811 against every VRP worldwide.
 
