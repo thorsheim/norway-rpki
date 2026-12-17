@@ -1,140 +1,140 @@
 {
  "countries": {
   "NO": {
-   "generated": "2026-12-16T12:05:10Z",
-   "requests": 347,
-   "bytes": 30350413,
-   "seconds": 184,
+   "generated": "2026-12-17T12:18:46Z",
+   "requests": 352,
+   "bytes": 30532429,
+   "seconds": 324,
    "pub_pages": {
-    "fetched": 22,
-    "reused": 262
+    "fetched": 21,
+    "reused": 263
    }
   },
   "SE": {
-   "generated": "2026-12-16T12:08:14Z",
-   "requests": 720,
-   "bytes": 488088,
-   "seconds": 143,
+   "generated": "2026-12-17T12:24:10Z",
+   "requests": 728,
+   "bytes": 465124,
+   "seconds": 324,
    "pub_pages": {
-    "fetched": 47,
-    "reused": 480
+    "fetched": 48,
+    "reused": 479
    }
   },
   "FI": {
-   "generated": "2026-12-16T12:10:37Z",
-   "requests": 317,
-   "bytes": 183875,
-   "seconds": 148,
+   "generated": "2026-12-17T12:29:34Z",
+   "requests": 313,
+   "bytes": 183166,
+   "seconds": 163,
    "pub_pages": {
-    "fetched": 18,
-    "reused": 192
+    "fetched": 14,
+    "reused": 196
    }
   },
   "DK": {
-   "generated": "2026-12-16T12:13:05Z",
-   "requests": 372,
-   "bytes": 224563,
-   "seconds": 102,
+   "generated": "2026-12-17T12:32:18Z",
+   "requests": 368,
+   "bytes": 225831,
+   "seconds": 147,
    "pub_pages": {
-    "fetched": 26,
-    "reused": 257
+    "fetched": 21,
+    "reused": 262
    }
   },
   "IS": {
-   "generated": "2026-12-16T12:14:46Z",
-   "requests": 78,
-   "bytes": 52873,
-   "seconds": 34,
+   "generated": "2026-12-17T12:34:45Z",
+   "requests": 81,
+   "bytes": 53740,
+   "seconds": 111,
    "pub_pages": {
-    "fetched": 5,
-    "reused": 46
+    "fetched": 6,
+    "reused": 45
    }
   },
   "EE": {
-   "generated": "2026-12-16T12:15:20Z",
-   "requests": 199,
-   "bytes": 107066,
-   "seconds": 76,
+   "generated": "2026-12-17T12:36:36Z",
+   "requests": 210,
+   "bytes": 115549,
+   "seconds": 111,
    "pub_pages": {
-    "fetched": 11,
-    "reused": 173
+    "fetched": 18,
+    "reused": 166
    }
   },
   "LV": {
-   "generated": "2026-12-16T12:16:36Z",
-   "requests": 284,
-   "bytes": 147315,
-   "seconds": 47,
+   "generated": "2026-12-17T12:38:27Z",
+   "requests": 290,
+   "bytes": 155466,
+   "seconds": 115,
    "pub_pages": {
-    "fetched": 17,
-    "reused": 230
+    "fetched": 21,
+    "reused": 226
    }
   },
   "LT": {
-   "generated": "2026-12-16T12:17:23Z",
-   "requests": 212,
-   "bytes": 173057,
-   "seconds": 66,
+   "generated": "2026-12-17T12:40:21Z",
+   "requests": 216,
+   "bytes": 170063,
+   "seconds": 193,
    "pub_pages": {
-    "fetched": 16,
-    "reused": 157
+    "fetched": 14,
+    "reused": 159
    }
   },
   "IE": {
-   "generated": "2026-12-16T12:18:30Z",
-   "requests": 221,
-   "bytes": 143038,
-   "seconds": 43,
+   "generated": "2026-12-17T12:43:34Z",
+   "requests": 227,
+   "bytes": 155516,
+   "seconds": 131,
    "pub_pages": {
-    "fetched": 10,
-    "reused": 153
+    "fetched": 12,
+    "reused": 151
    }
   },
   "NL": {
-   "generated": "2026-12-16T12:19:13Z",
-   "requests": 1199,
-   "bytes": 1180396,
-   "seconds": 313,
+   "generated": "2026-12-17T12:45:45Z",
+   "requests": 1194,
+   "bytes": 1162098,
+   "seconds": 368,
    "pub_pages": {
-    "fetched": 93,
-    "reused": 1011
+    "fetched": 87,
+    "reused": 1015
    }
   },
   "CZ": {
-   "generated": "2026-12-16T12:24:26Z",
-   "requests": 649,
-   "bytes": 383062,
-   "seconds": 170,
+   "generated": "2026-12-17T12:51:53Z",
+   "requests": 652,
+   "bytes": 385582,
+   "seconds": 165,
    "pub_pages": {
-    "fetched": 43,
-    "reused": 512
+    "fetched": 46,
+    "reused": 509
    }
   }
  },
  "hosts": {
   "console.rpki-client.org": {
    "requests": 309,
-   "bytes": 6223404
+   "bytes": 6378172
   },
   "raw.githubusercontent.com": {
    "requests": 1,
-   "bytes": 2378917
+   "bytes": 2379452
   },
   "stat.ripe.net": {
-   "requests": 4284,
-   "bytes": 2903446
+   "requests": 4317,
+   "bytes": 2910502
   },
   "ftp.ripe.net": {
    "requests": 2,
-   "bytes": 14901269
+   "bytes": 14905450
   },
   "www.ris.ripe.net": {
    "requests": 2,
-   "bytes": 7026710
+   "bytes": 7030988
   }
  },
- "requests": 4598,
- "bytes": 33433746,
- "seconds": 1326,
+ "requests": 4631,
+ "bytes": 33604564,
+ "seconds": 2152,
  "complete": true
 }
