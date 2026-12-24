@@ -305,20 +305,7 @@
     "range": "185.168.240.0/22",
     "status": "ALLOCATED PA"
    },
-   "sites": [
-    {
-     "host": "stockrosgatan.duckdns.org",
-     "ips": [
-      "185.168.240.165"
-     ],
-     "src": [
-      "shodan"
-     ],
-     "org": null,
-     "orgnr": null,
-     "org_more": 0
-    }
-   ],
+   "sites": [],
    "hosts": [],
    "enumerated": true
   },
@@ -358,7 +345,11 @@
     "country": null,
     "registry": "ARIN"
    },
-   "allocation": null,
+   "allocation": {
+    "name": "Aventice LLC",
+    "range": null,
+    "status": "RDAP"
+   },
    "sites": [],
    "hosts": [],
    "enumerated": true
@@ -399,7 +390,11 @@
     "country": null,
     "registry": "ARIN"
    },
-   "allocation": null,
+   "allocation": {
+    "name": "Aventice LLC",
+    "range": null,
+    "status": "RDAP"
+   },
    "sites": [],
    "hosts": [],
    "enumerated": true

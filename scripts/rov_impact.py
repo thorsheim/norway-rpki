@@ -242,7 +242,9 @@ def rdap_holder(net):
     rng = None
     if j.get("startAddress") and j.get("endAddress"):
         rng = ", ".join(str(x) for x in ip.summarize_address_range(ip.ip_address(j["startAddress"]), ip.ip_address(j["endAddress"])))
-    return {"holder": min(found)[2] if found else j.get("name"), "netname": j.get("name"), "range": rng, "country": j.get("country")}
+    org = min(found)[2] if found else j.get("name")
+    parent = next((n for r, _, n in sorted(found, key=lambda x: (x[0], x[1])) if not r and n != org), None)
+    return {"holder": org, "parent": parent, "netname": j.get("name"), "range": rng, "country": j.get("country")}
 
 
 def add_holder(c):
@@ -259,6 +261,8 @@ def add_holder(c):
             return
         r = rdap_holder(c["net"])
         c["holder"] = {"name": r["holder"], "netname": r["netname"], "range": r["range"], "country": r["country"], "registry": "ARIN"}
+        if r["parent"]:
+            c["allocation"] = {"name": r["parent"], "range": None, "status": "RDAP"}
     except Exception as e:
         log("holder", c["prefix"], "failed:", e)
 
@@ -448,8 +452,17 @@ def other(h):
     return h[4:] if h.startswith("www.") else "www." + h
 
 
+# Dynamic DNS and home-server names: usually a private person's connection, never published here
+DYNDNS = re.compile(r"(^|\.)(duckdns\.org|no-ip\.\w+|noip\.\w+|ddns\.\w+|dyndns\.\w+|dynu\.\w+|dynv6\.net|freeddns\.org|hopto\.org|zapto\.org|"
+                    r"sytes\.net|servebeer\.com|myftp\.\w+|afraid\.org|mooo\.com|synology\.me|myds\.me|diskstation\.me|dscloud\.\w+|"
+                    r"myqnapcloud\.com|mycloudnas\.com|asuscomm\.com|tplinkdns\.com|mynetgear\.com|mywire\.org|homeip\.net|homelinux\.\w+|"
+                    r"dnsalias\.\w+|plex\.direct|sn\.mynetname\.net|nsupdate\.info|dedyn\.io|keenetic\.\w+|remotewd\.com|ui\.direct)$")
+
+
 def generic(h, addr):
     """Machine names such as 185-161-56-7.static.example.no say nothing about what is hosted."""
+    if DYNDNS.search(h):
+        return True
     o = addr.split(".")
     digits = re.findall(r"\d+", h)
     if sum(x in digits for x in o) >= 2 or re.search(r"\d{9,12}", h):
@@ -462,7 +475,16 @@ def websites(inv, server, use):
     nets = [c["net"] for c in inv]
     has6 = any(n.version == 6 for n in nets)
     found = [collections.defaultdict(lambda: {"ips": set(), "src": set(), "orgs": []}) for _ in inv]
-    status = {}
+    status, owners = {}, {}
+
+    def owner(h):
+        """Organisations that registered a parent domain (da.example.no -> www.example.no)."""
+        parts = h.split(".")
+        for i in range(1, len(parts) - 1):
+            d = ".".join(parts[i:])
+            if owners.get(d) or owners.get("www." + d):
+                return owners.get(d) or owners["www." + d]
+        return []
 
     def place(addr):
         a = ip.ip_address(addr)
@@ -470,7 +492,7 @@ def websites(inv, server, use):
 
     if "brreg" in use:
         try:
-            sites = brreg_sites()
+            owners = sites = brreg_sites()
             names = list(sites)
             random.shuffle(names)          # spread the load over the authoritative servers
             bulk = {}
@@ -574,6 +596,7 @@ def websites(inv, server, use):
             m["orgs"] = m["orgs"] or e["orgs"]
         sites, hosts = [], []
         for k, m in merged.items():
+            m["orgs"] = m["orgs"] or owner(m["host"])
             named = [n for _, n in m["orgs"] if n]
             row = {"host": m["host"], "ips": sorted(m["ips"], key=lambda a: int(ip.ip_address(a))), "src": sorted(m["src"]),
                    "org": named[0] if named else None, "orgnr": next((nr for nr, n in m["orgs"] if n), None), "org_more": max(0, len(named) - 1)}

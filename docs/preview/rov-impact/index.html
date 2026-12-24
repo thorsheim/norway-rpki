@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-YPMn5yHBXuyya92ThQoyBUjSrjKlUSkITaINXnVL80Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Bf2HyLNdyUQMJi5hQNT70SLeC3WMYgp80HRTyiuVHL8='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>ROV impact, Norway (preview)</title>
@@ -245,7 +245,7 @@ a { color: inherit; }
       <li><b>Listed:</b> routes that fail route origin validation (ROV) and are announced by Norwegian ASNs, or that use addresses RIPE NCC has delegated to Norway, whoever announces them. Routes seen by fewer than <span id="m-inv"></span> RIPE RIS peers are left out.</li>
       <li><b>Impact</b> is worked out from the full RIPE RIS routing table: which other route, seen by at least <span id="m-route"></span> peers and not itself invalid, a network that drops the invalid route would use. A network that also has a default route to a provider without ROV may still reach the addresses.</li>
       <li><b>Held by</b> is the most specific registration in the RIPE Database (or the responsible registry elsewhere). It names organisations, not contact persons.</li>
-      <li><b>Known websites is not a complete list.</b> It holds websites that Norwegian organisations have registered in the Brønnøysund Register Centre, looked up in DNS, plus names from reverse DNS and Shodan InternetDB that still point into the prefix and have an open web port. Websites behind a CDN or hosted elsewhere are not affected and not listed. IPv6 addresses cannot be tried one by one.</li>
+      <li><b>Known websites is not a complete list.</b> It holds websites that Norwegian organisations have registered in the Brønnøysund Register Centre, looked up in DNS, plus names from reverse DNS and Shodan InternetDB that still point into the prefix and have an open web port. Dynamic-DNS names, typically private home connections, are left out. Websites behind a CDN or hosted elsewhere are not affected and not listed. IPv6 addresses cannot be tried one by one.</li>
       <li><b>A failed validation is almost always a missing or too narrow ROA,</b> not an attack. It says nothing about the websites themselves.</li>
     </ul>
     <p id="src"></p>
@@ -358,7 +358,7 @@ a { color: inherit; }
     const h = p.holder, dl = el('dl', { class: 'ri-dl' });
     const row = (t, ...v) => dl.append(el('dt', { text: t }), el('dd', {}, v));
     row('Held by', h && h.name ? h.name : 'Not found', h && el('span', { class: 'sub', text: [h.netname !== h.name ? h.netname : null, h.range && h.range !== p.prefix ? 'registered as ' + h.range : null, h.country, h.registry].filter(Boolean).join(' · ') }));
-    if (p.allocation) row('Allocated to', p.allocation.name, el('span', { class: 'sub', text: p.allocation.range }));
+    if (p.allocation) row('Allocated to', p.allocation.name, p.allocation.range && el('span', { class: 'sub', text: p.allocation.range }));
     row('Why it fails', why(p), el('span', { class: 'sub', text: 'ROA: ' + roaTxt(p) }));
     row('Fix', fix(p));
     if (p.version === 6 && p.impact !== 'same') row('IPv4', 'Services that also have an IPv4 address elsewhere stay reachable over IPv4.');
