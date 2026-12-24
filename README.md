@@ -76,7 +76,7 @@ It is separate from everything else: the daily update and the other pages do not
     git rm -r scripts/rov_impact.py scripts/rov_impact_page.py site/rov-impact.html \
               .github/workflows/rov-impact.yml docs/preview
 
-The tag `before-rov-impact` marks the last version without it.
+The last version without it is commit `02a5a8902c`.
 
 ## Security
 

@@ -26,6 +26,7 @@ import json
 import os
 import random
 import re
+import socket
 import statistics
 import struct
 import sys
@@ -339,6 +340,7 @@ def resolve_all(questions, server, concurrency=500, timeout=6):
     async def run():
         loop = asyncio.get_running_loop()
         tr, r = await loop.create_datagram_endpoint(Resolver, remote_addr=(server, 53))
+        tr.get_extra_info("socket").setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 4 << 20)
         it, t0 = iter(questions), time.time()
 
         async def worker():
@@ -445,11 +447,17 @@ def websites(inv, server, use):
             sites = brreg_sites()
             names = list(sites)
             random.shuffle(names)          # spread the load over the authoritative servers
-            types = ("A", "AAAA") if has6 else ("A",)
-            ans, st = resolve_all(((h, t) for h in names for t in types), server)
-            miss = [h for h in names if not any((h, t) in ans for t in types)]
-            ans2, st2 = resolve_all(((other(h), t) for h in miss for t in types), server)
-            for src in (ans, ans2):
+            bulk = dict(concurrency=2500, timeout=4)
+            ans, st = resolve_all(((h, "A") for h in names), server, **bulk)
+            log("  first pass:", len(ans), "found;", dict(st))
+            # with or without www., for names that gave nothing
+            ans2, st2 = resolve_all(((other(h), "A") for h in names if (h, "A") not in ans), server, **bulk)
+            log("  www/bare pass:", len(ans2), "found;", dict(st2))
+            ans6 = {}
+            if has6:
+                ans6, st6 = resolve_all(((h, "AAAA") for h, _ in [*ans, *ans2]), server, **bulk)
+                log("  IPv6 pass:", len(ans6), "found;", dict(st6))
+            for src in (ans, ans2, ans6):
                 for (h, _), vals in src.items():
                     o = sites.get(h) or sites.get(other(h)) or []
                     for v in vals:
