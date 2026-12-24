@@ -1,0 +1,549 @@
+{
+ "meta": {
+  "country": {
+   "code": "NO",
+   "name": "Norway",
+   "adj": "Norwegian",
+   "tz": "Europe/Oslo"
+  },
+  "generated": "2026-12-24T02:15:48Z",
+  "rpki_buildtime": "2026-12-24T01:57:31Z",
+  "ris_time": "2026-12-24T01:48:18Z",
+  "route_peers": 10,
+  "invalid_peers": 3,
+  "websites": {
+   "brreg": {
+    "ok": true,
+    "hosts": 89498,
+    "resolved": 75148,
+    "timeouts": 117
+   },
+   "shodan": {
+    "ok": true,
+    "addresses": 2304,
+    "failed": 0,
+    "with_web": 32
+   },
+   "ptr": {
+    "ok": true,
+    "addresses": 2304,
+    "with_name": 47,
+    "timeouts": 0
+   },
+   "names": {
+    "seen": 23,
+    "confirmed": 2
+   }
+  },
+  "traffic": {
+   "requests": 2329,
+   "bytes": 170668602,
+   "hosts": {
+    "raw.githubusercontent.com": {
+     "requests": 1,
+     "bytes": 2381845
+    },
+    "console.rpki-client.org": {
+     "requests": 1,
+     "bytes": 5960133
+    },
+    "www.ris.ripe.net": {
+     "requests": 2,
+     "bytes": 7043088
+    },
+    "stat.ripe.net": {
+     "requests": 1,
+     "bytes": 8695
+    },
+    "rest.db.ripe.net": {
+     "requests": 17,
+     "bytes": 17237
+    },
+    "rdap.arin.net": {
+     "requests": 2,
+     "bytes": 17150
+    },
+    "data.brreg.no": {
+     "requests": 1,
+     "bytes": 155222152
+    },
+    "internetdb.shodan.io": {
+     "requests": 2304,
+     "bytes": 18302
+    }
+   }
+  }
+ },
+ "prefixes": [
+  {
+   "prefix": "95.164.132.0/24",
+   "version": 4,
+   "addresses": 256,
+   "origin": 56655,
+   "origin_name": "Gigahost AS",
+   "asn_in_country": true,
+   "space_in_country": false,
+   "peers": 27,
+   "peers_typical": 329,
+   "impact": "dark",
+   "why": "origin",
+   "roas": [
+    {
+     "asn": 198308,
+     "prefix": "95.164.132.0/24",
+     "maxlen": 24,
+     "name": "TipTopNet Limited"
+    }
+   ],
+   "fallback": null,
+   "fallback_is_neighbour": false,
+   "more_cover": 0.0,
+   "holder": {
+    "name": "TIPTOPVPN-NET",
+    "netname": "TIPTOPVPN-NET",
+    "range": "95.164.132.0/24",
+    "country": "RU",
+    "registry": "RIPE Database"
+   },
+   "allocation": {
+    "name": "Netassist International EOOD",
+    "range": "95.164.0.0/16",
+    "status": "ALLOCATED PA"
+   },
+   "sites": [],
+   "hosts": [],
+   "enumerated": true
+  },
+  {
+   "prefix": "2a06:f800::/29",
+   "version": 6,
+   "addresses": null,
+   "origin": 41369,
+   "origin_name": "Advania Finland Oy",
+   "asn_in_country": false,
+   "space_in_country": true,
+   "peers": 55,
+   "peers_typical": 329,
+   "impact": "dark",
+   "why": "origin",
+   "roas": [
+    {
+     "asn": 56334,
+     "prefix": "2a06:f800::/29",
+     "maxlen": 29,
+     "name": "ManpowerGroup AS"
+    }
+   ],
+   "fallback": null,
+   "fallback_is_neighbour": false,
+   "more_cover": 0.0,
+   "holder": {
+    "name": "MANPOWERGROUP AS",
+    "netname": "NO-MANPOWERGROUP-20160126",
+    "range": "2a06:f800::/29",
+    "country": "NO",
+    "registry": "RIPE Database"
+   },
+   "allocation": null,
+   "sites": [],
+   "hosts": [],
+   "enumerated": false
+  },
+  {
+   "prefix": "2a00:1e18:800::/48",
+   "version": 6,
+   "addresses": null,
+   "origin": 212642,
+   "origin_name": "Runnane Jon Tungland",
+   "asn_in_country": true,
+   "space_in_country": true,
+   "peers": 49,
+   "peers_typical": 329,
+   "impact": "other",
+   "why": "origin",
+   "roas": [
+    {
+     "asn": 8896,
+     "prefix": "2a00:1e18::/29",
+     "maxlen": 29,
+     "name": "GLOBALCONNECT AS"
+    },
+    {
+     "asn": 8896,
+     "prefix": "2a00:1e18::/32",
+     "maxlen": 32,
+     "name": "GLOBALCONNECT AS"
+    }
+   ],
+   "fallback": {
+    "prefix": "2a00:1e18::/32",
+    "origin": 8896,
+    "state": "V",
+    "peers": 335,
+    "name": "GLOBALCONNECT AS"
+   },
+   "fallback_is_neighbour": true,
+   "more_cover": 0.0,
+   "holder": {
+    "name": "Xfiber AS Customer Allocations",
+    "netname": "NO-XFIBER-CUSTOMER-ALLOCATIONS",
+    "range": "2a00:1e18:800::/40",
+    "country": "NO",
+    "registry": "RIPE Database"
+   },
+   "allocation": {
+    "name": "GLOBALCONNECT AS",
+    "range": "2a00:1e18::/29",
+    "status": "ALLOCATED-BY-RIR"
+   },
+   "sites": [],
+   "hosts": [],
+   "enumerated": false
+  },
+  {
+   "prefix": "185.161.56.0/24",
+   "version": 4,
+   "addresses": 256,
+   "origin": 34087,
+   "origin_name": "NTE TELEKOM AS",
+   "asn_in_country": true,
+   "space_in_country": true,
+   "peers": 12,
+   "peers_typical": 329,
+   "impact": "same",
+   "why": "maxLength",
+   "roas": [
+    {
+     "asn": 34087,
+     "prefix": "185.161.56.0/22",
+     "maxlen": 22,
+     "name": "NTE TELEKOM AS"
+    },
+    {
+     "asn": 34087,
+     "prefix": "185.161.56.0/23",
+     "maxlen": 23,
+     "name": "NTE TELEKOM AS"
+    }
+   ],
+   "fallback": {
+    "prefix": "185.161.56.0/22",
+    "origin": 34087,
+    "state": "V",
+    "peers": 335,
+    "name": "NTE TELEKOM AS"
+   },
+   "fallback_is_neighbour": false,
+   "more_cover": 0.0,
+   "holder": {
+    "name": "Trondelag Fylkeskommune",
+    "netname": "NO-TFK",
+    "range": "185.161.56.0/23",
+    "country": "NO",
+    "registry": "RIPE Database"
+   },
+   "allocation": {
+    "name": "NTE TELEKOM AS",
+    "range": "185.161.56.0/22",
+    "status": "ALLOCATED PA"
+   },
+   "sites": [
+    {
+     "host": "da.trondelagfylke.no",
+     "ips": [
+      "185.161.56.30"
+     ],
+     "src": [
+      "shodan"
+     ],
+     "org": null,
+     "orgnr": null,
+     "org_more": 0
+    }
+   ],
+   "hosts": [],
+   "enumerated": true
+  },
+  {
+   "prefix": "185.168.240.0/23",
+   "version": 4,
+   "addresses": 512,
+   "origin": 12552,
+   "origin_name": "GlobalConnect AB",
+   "asn_in_country": false,
+   "space_in_country": true,
+   "peers": 4,
+   "peers_typical": 329,
+   "impact": "same",
+   "why": "maxLength",
+   "roas": [
+    {
+     "asn": 12552,
+     "prefix": "185.168.240.0/22",
+     "maxlen": 22,
+     "name": "GlobalConnect AB"
+    }
+   ],
+   "fallback": {
+    "prefix": "185.168.240.0/22",
+    "origin": 12552,
+    "state": "V",
+    "peers": 342,
+    "name": "GlobalConnect AB"
+   },
+   "fallback_is_neighbour": false,
+   "more_cover": 0.0,
+   "holder": {
+    "name": "Viasat Satellite Services AB",
+    "netname": "VIASATSATELLITENET",
+    "range": "185.168.240.0/23",
+    "country": "SE",
+    "registry": "RIPE Database"
+   },
+   "allocation": {
+    "name": "IP-Only Networks AS",
+    "range": "185.168.240.0/22",
+    "status": "ALLOCATED PA"
+   },
+   "sites": [
+    {
+     "host": "stockrosgatan.duckdns.org",
+     "ips": [
+      "185.168.240.165"
+     ],
+     "src": [
+      "shodan"
+     ],
+     "org": null,
+     "orgnr": null,
+     "org_more": 0
+    }
+   ],
+   "hosts": [],
+   "enumerated": true
+  },
+  {
+   "prefix": "172.102.222.0/24",
+   "version": 4,
+   "addresses": 256,
+   "origin": 50304,
+   "origin_name": "Blix Solutions AS",
+   "asn_in_country": true,
+   "space_in_country": false,
+   "peers": 16,
+   "peers_typical": 329,
+   "impact": "same",
+   "why": "maxLength",
+   "roas": [
+    {
+     "asn": 50304,
+     "prefix": "172.102.222.0/23",
+     "maxlen": 23,
+     "name": "Blix Solutions AS"
+    }
+   ],
+   "fallback": {
+    "prefix": "172.102.222.0/23",
+    "origin": 50304,
+    "state": "V",
+    "peers": 334,
+    "name": "Blix Solutions AS"
+   },
+   "fallback_is_neighbour": false,
+   "more_cover": 0.0,
+   "holder": {
+    "name": "CODE",
+    "netname": "CODE",
+    "range": "172.102.222.0/23",
+    "country": null,
+    "registry": "ARIN"
+   },
+   "allocation": null,
+   "sites": [],
+   "hosts": [],
+   "enumerated": true
+  },
+  {
+   "prefix": "172.102.223.0/24",
+   "version": 4,
+   "addresses": 256,
+   "origin": 50304,
+   "origin_name": "Blix Solutions AS",
+   "asn_in_country": true,
+   "space_in_country": false,
+   "peers": 16,
+   "peers_typical": 329,
+   "impact": "same",
+   "why": "maxLength",
+   "roas": [
+    {
+     "asn": 50304,
+     "prefix": "172.102.222.0/23",
+     "maxlen": 23,
+     "name": "Blix Solutions AS"
+    }
+   ],
+   "fallback": {
+    "prefix": "172.102.222.0/23",
+    "origin": 50304,
+    "state": "V",
+    "peers": 334,
+    "name": "Blix Solutions AS"
+   },
+   "fallback_is_neighbour": false,
+   "more_cover": 0.0,
+   "holder": {
+    "name": "CODE",
+    "netname": "CODE",
+    "range": "172.102.222.0/23",
+    "country": null,
+    "registry": "ARIN"
+   },
+   "allocation": null,
+   "sites": [],
+   "hosts": [],
+   "enumerated": true
+  },
+  {
+   "prefix": "185.161.57.0/24",
+   "version": 4,
+   "addresses": 256,
+   "origin": 34087,
+   "origin_name": "NTE TELEKOM AS",
+   "asn_in_country": true,
+   "space_in_country": true,
+   "peers": 11,
+   "peers_typical": 329,
+   "impact": "same",
+   "why": "maxLength",
+   "roas": [
+    {
+     "asn": 34087,
+     "prefix": "185.161.56.0/22",
+     "maxlen": 22,
+     "name": "NTE TELEKOM AS"
+    },
+    {
+     "asn": 34087,
+     "prefix": "185.161.56.0/23",
+     "maxlen": 23,
+     "name": "NTE TELEKOM AS"
+    }
+   ],
+   "fallback": {
+    "prefix": "185.161.56.0/22",
+    "origin": 34087,
+    "state": "V",
+    "peers": 335,
+    "name": "NTE TELEKOM AS"
+   },
+   "fallback_is_neighbour": false,
+   "more_cover": 0.0,
+   "holder": {
+    "name": "Trondelag Fylkeskommune",
+    "netname": "NO-TFK",
+    "range": "185.161.56.0/23",
+    "country": "NO",
+    "registry": "RIPE Database"
+   },
+   "allocation": {
+    "name": "NTE TELEKOM AS",
+    "range": "185.161.56.0/22",
+    "status": "ALLOCATED PA"
+   },
+   "sites": [],
+   "hosts": [],
+   "enumerated": true
+  },
+  {
+   "prefix": "217.22.46.0/24",
+   "version": 4,
+   "addresses": 256,
+   "origin": 49214,
+   "origin_name": "MIDT ENERGI AS",
+   "asn_in_country": true,
+   "space_in_country": true,
+   "peers": 11,
+   "peers_typical": 329,
+   "impact": "same",
+   "why": "maxLength",
+   "roas": [
+    {
+     "asn": 49214,
+     "prefix": "217.22.32.0/20",
+     "maxlen": 20,
+     "name": "MIDT ENERGI AS"
+    }
+   ],
+   "fallback": {
+    "prefix": "217.22.32.0/20",
+    "origin": 49214,
+    "state": "V",
+    "peers": 334,
+    "name": "MIDT ENERGI AS"
+   },
+   "fallback_is_neighbour": false,
+   "more_cover": 0.0,
+   "holder": {
+    "name": "Gauldal IKT DSL customers, Gauldal, Norway",
+    "netname": "NO-GAULANETT-DSL",
+    "range": "217.22.40.0/21",
+    "country": "NO",
+    "registry": "RIPE Database"
+   },
+   "allocation": {
+    "name": "MIDT ENERGI AS",
+    "range": "217.22.32.0/20",
+    "status": "ALLOCATED PA"
+   },
+   "sites": [],
+   "hosts": [],
+   "enumerated": true
+  },
+  {
+   "prefix": "217.22.47.0/24",
+   "version": 4,
+   "addresses": 256,
+   "origin": 49214,
+   "origin_name": "MIDT ENERGI AS",
+   "asn_in_country": true,
+   "space_in_country": true,
+   "peers": 11,
+   "peers_typical": 329,
+   "impact": "same",
+   "why": "maxLength",
+   "roas": [
+    {
+     "asn": 49214,
+     "prefix": "217.22.32.0/20",
+     "maxlen": 20,
+     "name": "MIDT ENERGI AS"
+    }
+   ],
+   "fallback": {
+    "prefix": "217.22.32.0/20",
+    "origin": 49214,
+    "state": "V",
+    "peers": 334,
+    "name": "MIDT ENERGI AS"
+   },
+   "fallback_is_neighbour": false,
+   "more_cover": 0.0,
+   "holder": {
+    "name": "Gauldal IKT DSL customers, Gauldal, Norway",
+    "netname": "NO-GAULANETT-DSL",
+    "range": "217.22.40.0/21",
+    "country": "NO",
+    "registry": "RIPE Database"
+   },
+   "allocation": {
+    "name": "MIDT ENERGI AS",
+    "range": "217.22.32.0/20",
+    "status": "ALLOCATED PA"
+   },
+   "sites": [],
+   "hosts": [],
+   "enumerated": true
+  }
+ ]
+}
