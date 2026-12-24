@@ -333,8 +333,20 @@ class Resolver(asyncio.DatagramProtocol):
         return None, []
 
 
-def resolve_all(questions, server, concurrency=500, timeout=6):
-    """{(name, type): [values]} for many questions, through one resolver."""
+def system_resolver():
+    """The machine's own upstream resolver (not a public one)."""
+    for f in ("/run/systemd/resolve/resolv.conf", "/etc/resolv.conf"):
+        if os.path.exists(f):
+            for line in open(f):
+                m = re.match(r"nameserver\s+(\d+\.\d+\.\d+\.\d+)", line)
+                if m:
+                    return m.group(1)
+    return "127.0.0.1"
+
+
+def resolve_all(questions, server, concurrency=400, timeout=8, qps=400):
+    """{(name, type): [values]} for many questions, through one resolver at a capped rate. Gives up
+    if most of the first questions go unanswered, so a struggling resolver is not hammered."""
     out, stats = {}, collections.Counter()
 
     async def run():
@@ -343,8 +355,15 @@ def resolve_all(questions, server, concurrency=500, timeout=6):
         tr.get_extra_info("socket").setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 4 << 20)
         it, t0 = iter(questions), time.time()
 
+        slot = [time.monotonic()]
+
         async def worker():
             for name, t in it:
+                if stats["asked"] >= 3000 and stats["timeout"] > 0.6 * stats["asked"]:
+                    stats["gave_up"] = 1
+                    return
+                slot[0] = max(slot[0] + 1 / qps, time.monotonic())
+                await asyncio.sleep(slot[0] - time.monotonic())
                 rc, vals = await r.ask(name, t, timeout)
                 stats["asked"] += 1
                 stats["timeout" if rc is None else "answered"] += 1
@@ -447,7 +466,7 @@ def websites(inv, server, use):
             sites = brreg_sites()
             names = list(sites)
             random.shuffle(names)          # spread the load over the authoritative servers
-            bulk = dict(concurrency=2500, timeout=4)
+            bulk = {}
             ans, st = resolve_all(((h, "A") for h in names), server, **bulk)
             log("  first pass:", len(ans), "found;", dict(st))
             # with or without www., for names that gave nothing
@@ -466,6 +485,8 @@ def websites(inv, server, use):
                             e["ips"].add(v)
                             e["src"].add("brreg")
                             e["orgs"] = o
+            if st["gave_up"] or st2["gave_up"]:
+                raise RuntimeError("the DNS resolver did not keep up")
             ok = len({h for h, _ in ans} | {other(h) for h, _ in ans2})
             status["brreg"] = {"ok": True, "hosts": len(names), "resolved": ok, "timeouts": st["timeout"] + st2["timeout"]}
         except Exception as e:
@@ -476,16 +497,33 @@ def websites(inv, server, use):
     web_ip = set()
     names = collections.defaultdict(set)   # (index, name) -> {(address, source)}
     if "shodan" in use and addrs:
+        log("Shodan InternetDB:", len(addrs), "addresses")
+        t0, errs = time.time(), collections.Counter()
+
         def look(x):
             i, a = x
-            try:
-                return i, a, B.get(f"https://internetdb.shodan.io/{a}", tries=3, timeout=30)
-            except urllib.error.HTTPError as e:
-                return i, a, {} if e.code == 404 else None
-            except Exception:
-                return i, a, None
-        res = B.pmap(look, addrs, workers=5)
+            for wait in (2, 5, 0):
+                if time.time() - t0 > 600 or sum(errs.values()) > 100:
+                    return i, a, None      # refusing or too slow: stop asking
+                url = f"https://internetdb.shodan.io/{a}"
+                try:
+                    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": B.UA}), timeout=15) as r:
+                        body = r.read(1 << 20)
+                    B._count(url, len(body))
+                    return i, a, json.loads(body)
+                except urllib.error.HTTPError as e:
+                    B._count(url, 0)
+                    if e.code == 404:      # nothing known about this address
+                        return i, a, {}
+                    errs[e.code] += 1
+                except Exception as e:
+                    B._count(url, 0)
+                    errs[type(e).__name__] += 1
+                time.sleep(wait)
+            return i, a, None
+        res = B.pmap(look, addrs, workers=4)
         bad = sum(j is None for _, _, j in res)
+        log(f"  {len(res) - bad} answered, {bad} not, errors {dict(errs)}, {time.time() - t0:.0f} s")
         for i, a, j in res:
             if not j:
                 continue
@@ -498,7 +536,7 @@ def websites(inv, server, use):
         status["shodan"] = {"ok": bad < len(res) / 2, "addresses": len(res), "failed": bad, "with_web": len(web_ip)}
     if "ptr" in use and addrs:
         rev = {".".join(reversed(a.split("."))) + ".in-addr.arpa": (i, a) for i, a in addrs}
-        ans, st = resolve_all(((q, "PTR") for q in rev), server, concurrency=50)
+        ans, st = resolve_all(((q, "PTR") for q in rev), server, concurrency=100)
         for (q, _), vals in ans.items():
             i, a = rev[q]
             for h in vals:
@@ -544,7 +582,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--country", default="NO", choices=sorted(COUNTRIES))
     ap.add_argument("--out", required=True)
-    ap.add_argument("--resolver", default="127.0.0.1")
+    ap.add_argument("--resolver", default=None, help="DNS server (default: the system's own)")
     ap.add_argument("--sources", default="brreg,ptr,shodan", help="website sources to use, comma separated")
     ap.add_argument("--no-websites", action="store_true")
     a = ap.parse_args()
@@ -580,7 +618,8 @@ def main():
                 except Exception:
                     nb = []
             c["fallback_is_neighbour"] = fb["origin"] in {b for b, _ in nb}
-    status = {} if a.no_websites else websites(inv, a.resolver, set(a.sources.split(",")))
+        log(c["impact"], c["prefix"], f"AS{c['origin']}", f"peers {c['peers']}", c["why"], c["roas"][:3], "| left:", fb, "| holder:", c["holder"], "| alloc:", c["allocation"])
+    status = {} if a.no_websites else websites(inv, a.resolver or system_resolver(), set(a.sources.split(",")))
 
     order = {"dark": 0, "other": 1, "same": 2}
     inv.sort(key=lambda c: (order[c["impact"]], -len(c.get("sites", [])), c["net"].version, int(c["net"].network_address)))
