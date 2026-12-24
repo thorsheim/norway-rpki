@@ -227,15 +227,22 @@ def ripe_holder(net):
 
 
 def rdap_holder(net):
-    """Registrant from RDAP, for address space registered outside the RIPE region."""
+    """Organisation responsible for address space registered outside the RIPE region (RDAP)."""
     j = B.get(f"https://rdap.arin.net/registry/ip/{net}", tries=3, timeout=60)
-    for e in j.get("entities", []):
-        if "registrant" not in e.get("roles", []):
-            continue
-        v = {x[0]: x[3] for x in (e.get("vcardArray") or [None, []])[1]}
-        if v.get("kind") != "individual" and v.get("fn"):
-            return {"holder": v["fn"], "netname": j.get("name"), "registry": "RDAP", "country": j.get("country")}
-    return {"holder": j.get("name"), "netname": j.get("name"), "registry": "RDAP", "country": j.get("country")}
+    found = []
+
+    def walk(ents, depth=0):
+        for e in ents or []:
+            v = {x[0]: x[3] for x in (e.get("vcardArray") or [None, []])[1]}
+            if v.get("fn") and v.get("kind", "org") != "individual":
+                found.append(("registrant" not in e.get("roles", []), depth, v["fn"]))
+            walk(e.get("entities"), depth + 1)
+    walk(j.get("entities"))
+    log("  RDAP", net, j.get("name"), j.get("startAddress"), j.get("endAddress"), "parent", j.get("parentHandle"), sorted(found)[:4])
+    rng = None
+    if j.get("startAddress") and j.get("endAddress"):
+        rng = ", ".join(str(x) for x in ip.summarize_address_range(ip.ip_address(j["startAddress"]), ip.ip_address(j["endAddress"])))
+    return {"holder": min(found)[2] if found else j.get("name"), "netname": j.get("name"), "range": rng, "country": j.get("country")}
 
 
 def add_holder(c):
@@ -251,7 +258,7 @@ def add_holder(c):
                 c["allocation"] = {"name": up["org"], "range": up["range"], "status": up["status"]}
             return
         r = rdap_holder(c["net"])
-        c["holder"] = {"name": r["holder"], "netname": r["netname"], "range": None, "country": r["country"], "registry": r["registry"]}
+        c["holder"] = {"name": r["holder"], "netname": r["netname"], "range": r["range"], "country": r["country"], "registry": "ARIN"}
     except Exception as e:
         log("holder", c["prefix"], "failed:", e)
 
@@ -502,9 +509,10 @@ def websites(inv, server, use):
 
         def look(x):
             i, a = x
-            for wait in (2, 5, 0):
-                if time.time() - t0 > 600 or sum(errs.values()) > 100:
+            for wait in (15, 45, 0):
+                if time.time() - t0 > 900 or sum(errs.values()) > 60:
                     return i, a, None      # refusing or too slow: stop asking
+                time.sleep(0.25)           # with 2 workers: below 8 requests a second
                 url = f"https://internetdb.shodan.io/{a}"
                 try:
                     with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": B.UA}), timeout=15) as r:
@@ -521,7 +529,7 @@ def websites(inv, server, use):
                     errs[type(e).__name__] += 1
                 time.sleep(wait)
             return i, a, None
-        res = B.pmap(look, addrs, workers=4)
+        res = B.pmap(look, addrs, workers=2)
         bad = sum(j is None for _, _, j in res)
         log(f"  {len(res) - bad} answered, {bad} not, errors {dict(errs)}, {time.time() - t0:.0f} s")
         for i, a, j in res:

@@ -96,6 +96,7 @@
   };
   const fmt = n => Number(n).toLocaleString('en-GB');
   const pl = (n, w) => `${fmt(n)} ${w}${n === 1 ? '' : 's'}`;
+  const web = n => n ? pl(n, 'known website') : 'no known websites';
   const G = {
     dark: { t: 'Goes dark', s: 'No other route. Unreachable from networks doing ROV.', d: 'M4 4L12 12M12 4L4 12',
             p: 'Networks doing ROV have no usable route left to these addresses. Everything in them becomes unreachable from there.' },
@@ -115,8 +116,8 @@
   let data = null, pick = null;
 
   fetch('data/{{cc}}_rov_impact.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(j => { data = j; head(); tiles(); list(); $('q').addEventListener('input', list); })
-    .catch(() => { $('take').textContent = 'The data could not be loaded. Try reloading the page.'; });
+    .then(j => { data = j; }, () => { $('take').textContent = 'The data could not be loaded. Try reloading the page.'; })
+    .then(() => { if (data) { head(); tiles(); list(); $('q').addEventListener('input', list); } });
 
   const count = k => data.prefixes.filter(p => p.impact === k);
   const nsites = a => a.reduce((s, p) => s + p.sites.length, 0);
@@ -126,12 +127,12 @@
     if (!P.length) $('take').append('No invalid routes right now.');
     else $('take').append(el('b', { text: pl(P.length, 'prefix').replace('prefixs', 'prefixes') }), ` ${P.length === 1 ? 'fails' : 'fail'} route origin validation. `,
       el('b', { text: dk.length ? `${fmt(dk.length)} of them ${dk.length === 1 ? 'becomes' : 'become'} unreachable` : 'None of them becomes unreachable' }), ' from networks that enforce it',
-      dk.length ? `, with ${pl(nsites(dk), 'known website')}` : '', ot.length ? `, and ${fmt(ot.length)} may end up at another network.` : '.');
+      dk.length ? `, with ${web(nsites(dk))}` : '', ot.length ? `, and ${fmt(ot.length)} may end up at another network.` : '.');
     $('meta').textContent = `Checked ${when(m.generated, m.country.tz)} ({{ADJ}} time). Updated by hand while this is a preview.`;
     $('m-inv').textContent = m.invalid_peers; $('m-route').textContent = m.route_peers;
     const w = m.websites || {}, s = [];
     if (w.brreg) s.push(w.brreg.ok ? `Brønnøysund register: ${fmt(w.brreg.hosts)} registered websites, ${fmt(w.brreg.resolved)} of them found in DNS.` : 'The Brønnøysund register could not be read this time.');
-    if (w.shodan) s.push(w.shodan.ok ? `Shodan InternetDB: ${fmt(w.shodan.addresses)} addresses checked, ${fmt(w.shodan.with_web)} with an open web port.` : 'Shodan InternetDB did not answer this time.');
+    if (w.shodan) s.push(w.shodan.ok ? `Shodan InternetDB: ${fmt(w.shodan.addresses - w.shodan.failed)} of ${fmt(w.shodan.addresses)} addresses checked, ${fmt(w.shodan.with_web)} with an open web port.` : 'Shodan InternetDB did not answer this time.');
     if (w.ptr) s.push(`Reverse DNS: ${fmt(w.ptr.with_name)} of ${fmt(w.ptr.addresses)} addresses have a name.`);
     $('src').textContent = s.length ? 'This run: ' + s.join(' ') : '';
   }
@@ -141,7 +142,7 @@
       const c = count(k), n = nsites(c);
       const b = el('button', { type: 'button', class: 'ri-tile', 'aria-pressed': String(pick === k) },
         el('span', { class: 'n', text: fmt(c.length) }), el('span', { class: 't' }, icon(k), G[k].t),
-        el('span', { class: 's', text: G[k].s + (c.length ? ` ${pl(n, 'known website')}.` : '') }));
+        el('span', { class: 's', text: G[k].s + (c.length ? ` ${n ? web(n) : 'No known websites'}.` : '') }));
       b.addEventListener('click', () => { pick = pick === k ? null : k; tiles(); list(); });
       $('tiles').append(b);
     });
@@ -153,7 +154,7 @@
     ['dark', 'other', 'same'].forEach(k => {
       if (pick && pick !== k) return;
       const c = count(k).filter(p => !q || hay(p).includes(q)); if (!c.length) return; any = true;
-      box.append(el('div', { class: 'ri-group' }, el('h2', {}, icon(k), G[k].t), el('p', { text: G[k].p })), c.map(card));
+      box.append(el('div', { class: 'ri-group' }, el('h2', {}, icon(k), G[k].t), el('p', { text: G[k].p })), ...c.map(card));
     });
     if (!any) box.append(el('div', { class: 'ri-empty', text: data.prefixes.length ? 'No prefixes match.' : 'No invalid routes right now.' }));
   }
@@ -188,16 +189,17 @@
   function card(p) {
     const h = p.holder, dl = el('dl', { class: 'ri-dl' });
     const row = (t, ...v) => dl.append(el('dt', { text: t }), el('dd', {}, v));
-    row('Held by', h && h.name ? h.name : 'Not found', h && el('span', { class: 'sub', text: [h.netname, h.range && h.range !== p.prefix ? 'registered as ' + h.range : null, h.country, h.registry].filter(Boolean).join(' · ') }));
+    row('Held by', h && h.name ? h.name : 'Not found', h && el('span', { class: 'sub', text: [h.netname !== h.name ? h.netname : null, h.range && h.range !== p.prefix ? 'registered as ' + h.range : null, h.country, h.registry].filter(Boolean).join(' · ') }));
     if (p.allocation) row('Allocated to', p.allocation.name, el('span', { class: 'sub', text: p.allocation.range }));
     row('Why it fails', why(p), el('span', { class: 'sub', text: 'ROA: ' + roaTxt(p) }));
     row('Fix', fix(p));
+    if (p.version === 6 && p.impact !== 'same') row('IPv4', 'Services that also have an IPv4 address elsewhere stay reachable over IPv4.');
     if (p.impact === 'other') row('Will it arrive?', p.fallback_is_neighbour ? `AS${p.fallback.origin} is directly connected to AS${p.origin}, so it can probably deliver the traffic.` : `No direct connection between AS${p.fallback.origin} and AS${p.origin} was seen, so traffic may stop there.`);
     const sh = Math.min(100, 100 * p.peers / Math.max(1, p.peers_typical)), bar = el('span', { class: 'ri-bar', 'aria-hidden': 'true' }, el('i')); bar.firstChild.style.width = sh + '%';
     row('Seen today by', bar, `${fmt(p.peers)} RIS peers`, el('span', { class: 'sub', text: `A normal route is seen by about ${fmt(p.peers_typical)}. The rest is a sign of how many networks already drop it.` }));
     row(`Known websites (${fmt(p.sites.length)})`, names(p.sites, 8, p.enumerated ? 'None found.' : p.version === 6 ? 'None found. IPv6 addresses cannot be tried one by one.' : 'None found. The prefix is too large to check every address.'));
     if (p.hosts.length) row('Other names', el('details', {}, el('summary', { text: `${pl(p.hosts.length, 'host name')} without a known website` }), names(p.hosts, 40, '')));
-    return el('article', { class: 'ri-card' }, el('div', { class: 'ri-h' }, el('h3', { text: p.prefix }), el('span', { class: 'by', text: [p.addresses ? pl(p.addresses, 'address').replace('addresss', 'addresses') : null, p.asn_in_country ? null : 'announced from abroad'].filter(Boolean).join(' · ') })), flow(p), dl);
+    return el('article', { class: 'ri-card' }, el('div', { class: 'ri-h' }, el('h3', { text: p.prefix }), el('span', { class: 'by', text: [p.addresses ? pl(p.addresses, 'address').replace('addresss', 'addresses') : null, p.asn_in_country ? null : 'announced by a foreign ASN'].filter(Boolean).join(' · ') })), flow(p), dl);
   }
 })();
 </script>
