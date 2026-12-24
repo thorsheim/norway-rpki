@@ -1,0 +1,78 @@
+name: ROV impact preview (manual)
+
+# PREVIEW, separate from the daily update. Builds docs/preview/rov-impact/ for Norway and
+# publishes the site. Runs only when started by hand. To remove the feature, see README.md.
+# With publish=false it only prints the result to the log and changes nothing.
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Commit and publish the result"
+        type: boolean
+        default: true
+
+permissions: {}
+
+concurrency:
+  group: update-and-deploy
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          filter: blob:none
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+      # A resolver of our own, so several hundred thousand lookups do not land on a public one
+      - name: Start a local DNS resolver
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq unbound >/dev/null
+          printf 'server:\n  num-threads: 4\n  outgoing-range: 4096\n  num-queries-per-thread: 2048\n  msg-cache-size: 128m\n  rrset-cache-size: 256m\n  so-rcvbuf: 4m\n' | sudo tee /etc/unbound/unbound.conf.d/bulk.conf >/dev/null
+          sudo sysctl -q -w net.core.rmem_max=8388608
+          sudo systemctl restart unbound && sleep 2
+          dig +short @127.0.0.1 www.brreg.no A
+      - name: Build
+        run: python scripts/rov_impact.py --country NO --out docs/preview/rov-impact
+      - name: Build the page
+        run: python scripts/rov_impact_page.py
+      - name: Commit
+        if: inputs.publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/preview
+          git diff --cached --quiet || git commit -m "ROV impact preview $(TZ=Europe/Oslo date +'%Y-%m-%d %H:%M %Z')"
+          git pull --rebase -q && git push
+      - name: Version info for the page footers
+        if: inputs.publish
+        run: python scripts/version_info.py
+      - name: Package the site
+        if: inputs.publish
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9  # v5.0.0
+        with:
+          path: docs
+
+  deploy:
+    needs: build
+    if: inputs.publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d  # v6.0.0
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346  # v5.0.1

@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>ROV impact, {{NAME}} (preview)</title>
+<link rel="icon" href="{{FLAG}}">
+<style>
+{{CSS}}
+/* ROV impact page */
+.ri-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 var(--cds-gap-sm); font-size: var(--cds-font-size-caption); }
+.ri-pre { border: 1px solid var(--color-warn); color: var(--color-warn); border-radius: 999px; padding: 2px 10px; }
+.ri-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--cds-gap-md); margin: 0 0 var(--cds-gap-md); }
+.ri-tile { appearance: none; text-align: left; font: inherit; color: inherit; cursor: pointer; background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+.ri-tile:hover { border-color: var(--color-fg-muted); }
+.ri-tile[aria-pressed="true"] { border-color: var(--color-fg); box-shadow: inset 0 0 0 1px var(--color-fg); }
+.ri-tile .n { display: block; font-family: var(--font-anthropic-serif); font-size: var(--cds-font-size-title); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.ri-tile .t { display: flex; align-items: center; gap: 7px; font-weight: 600; font-size: var(--cds-font-size-body); }
+.ri-tile .s { display: block; margin-top: 3px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.4; }
+.ri-ic { flex: none; width: 16px; height: 16px; }
+.dark { color: var(--color-bad); } .other { color: var(--color-warn); } .same { color: var(--color-ok); }
+.ri-group { margin: var(--cds-gap-lg) 0 var(--cds-gap-sm); }
+.ri-group h2 { display: flex; align-items: center; gap: 8px; font-size: 1.125rem; font-weight: 600; margin: 0 0 2px; }
+.ri-group p { margin: 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); line-height: 1.5; max-width: 60rem; }
+.ri-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); margin-top: var(--cds-gap-sm); font-size: var(--cds-font-size-body); }
+.ri-h { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; align-items: baseline; }
+.ri-h h3 { margin: 0; font-size: 1.125rem; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.ri-h .by { color: var(--color-fg-muted); }
+.ri-flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; margin: 12px 0; }
+.ri-step { flex: 1 1 14rem; min-width: 0; border: 1px solid var(--color-border-line); border-radius: 8px; padding: 9px 12px; line-height: 1.4; }
+.ri-step small { display: block; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.ri-step b { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.ri-step.drop b { text-decoration: line-through; text-decoration-color: var(--color-bad); text-decoration-thickness: 2px; }
+.ri-arrow { align-self: center; color: var(--color-fg-muted); }
+.ri-dl { display: grid; grid-template-columns: 8.5rem 1fr; gap: 6px 14px; margin: 0; line-height: 1.45; }
+.ri-dl dt { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); padding-top: 2px; }
+.ri-dl dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.ri-dl .sub { display: block; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.ri-bar { display: inline-block; vertical-align: middle; width: 90px; height: 7px; border-radius: 4px; background: var(--cds-chart-grid); overflow: hidden; margin-right: 8px; }
+.ri-bar i { display: block; height: 100%; background: var(--color-fg-muted); }
+.ri-sites { list-style: none; margin: 0; padding: 0; }
+.ri-sites li { padding: 5px 0; border-top: 1px solid var(--color-border-line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; }
+.ri-sites li:first-child { border-top: 0; padding-top: 0; }
+.ri-sites .o { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.ri-more { appearance: none; border: 0; background: none; font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg); text-decoration: underline; padding: 6px 0; cursor: pointer; }
+.ri-card details, .ri-method { font-size: var(--cds-font-size-caption); }
+.ri-card details summary { cursor: pointer; color: var(--color-fg-muted); }
+.ri-method { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); margin-top: var(--cds-gap-lg); line-height: 1.55; }
+.ri-method h2 { font-size: var(--cds-font-size-heading); margin: 0 0 6px; } .ri-method ul { margin: 0; padding-left: 1.2em; } .ri-method li { margin: 4px 0; }
+.ri-empty { text-align: center; color: var(--color-fg-muted); padding: 28px; }
+.ri-search { width: min(100%, 22rem); box-sizing: border-box; }
+@media (max-width: 640px) {
+  .ri-tiles { grid-template-columns: 1fr; gap: 8px; }
+  .ri-tile { display: grid; grid-template-columns: 2.6rem 1fr; column-gap: 8px; padding: 12px 14px; }
+  .ri-tile .n { grid-row: 1 / 3; align-self: center; }
+  .ri-dl { grid-template-columns: 1fr; gap: 0; } .ri-dl dd { margin-bottom: 9px; }
+  .ri-arrow { flex: 1 0 100%; text-align: center; line-height: .6; transform: rotate(90deg); }
+}
+</style>
+</head>
+<body>
+<div id="dash-root">
+<div class="nr">
+  <div class="nr-head">
+    <div class="ri-top"><a href="{{PATH}}">← {{NAME}} RPKI dashboard</a><span class="ri-pre">Preview, not linked from the site</span></div>
+    <h1>What ROV cuts off in {{NAME_IN}}</h1>
+    <p class="nr-take" id="take">Loading…</p>
+    <p class="nr-meta" id="meta"></p>
+  </div>
+  <div class="ri-tiles" id="tiles" role="group" aria-label="Filter by impact"></div>
+  <input class="nr-search ri-search" id="q" type="search" placeholder="Search prefix, AS, holder or website" aria-label="Search">
+  <div id="list"></div>
+  <section class="ri-method" aria-labelledby="h-m">
+    <h2 id="h-m">How to read this</h2>
+    <ul>
+      <li><b>Listed:</b> routes that fail route origin validation (ROV) and are announced by {{ADJ}} ASNs, or that use addresses RIPE NCC has delegated to {{NAME_IN}}, whoever announces them. Routes seen by fewer than <span id="m-inv"></span> RIPE RIS peers are left out.</li>
+      <li><b>Impact</b> is worked out from the full RIPE RIS routing table: which other route, seen by at least <span id="m-route"></span> peers and not itself invalid, a network that drops the invalid route would use. A network that also has a default route to a provider without ROV may still reach the addresses.</li>
+      <li><b>Held by</b> is the most specific registration in the RIPE Database (or the responsible registry elsewhere). It names organisations, not contact persons.</li>
+      <li><b>Known websites is not a complete list.</b> It holds websites that {{ADJ}} organisations have registered in the Brønnøysund Register Centre, looked up in DNS, plus names from reverse DNS and Shodan InternetDB that still point into the prefix and have an open web port. Websites behind a CDN or hosted elsewhere are not affected and not listed. IPv6 addresses cannot be tried one by one.</li>
+      <li><b>A failed validation is almost always a missing or too narrow ROA,</b> not an attack. It says nothing about the websites themselves.</li>
+    </ul>
+    <p id="src"></p>
+  </section>
+  <footer class="nr-foot">Sources: <a href="https://console.rpki-client.org/">rpki-client console</a>, <a href="https://ris.ripe.net/docs/ris-whois/">RIPE RIS</a>, <a href="https://docs.db.ripe.net/">RIPE Database</a>, <a href="https://data.brreg.no/enhetsregisteret/api/dokumentasjon/en/index.html">Brønnøysund Register Centre</a> (NLOD 2.0), <a href="https://internetdb.shodan.io/">Shodan InternetDB</a>. <a href="data/{{cc}}_rov_impact.json">Raw data</a>.</footer>
+</div>
+</div>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const el = (tag, a = {}, ...kids) => {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(a)) { if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v; else if (v != null) e.setAttribute(k, v); }
+    kids.flat().forEach(k => k != null && k !== false && e.append(k));
+    return e;
+  };
+  const fmt = n => Number(n).toLocaleString('en-GB');
+  const pl = (n, w) => `${fmt(n)} ${w}${n === 1 ? '' : 's'}`;
+  const G = {
+    dark: { t: 'Goes dark', s: 'No other route. Unreachable from networks doing ROV.', d: 'M4 4L12 12M12 4L4 12',
+            p: 'Networks doing ROV have no usable route left to these addresses. Everything in them becomes unreachable from there.' },
+    other: { t: 'May reach the wrong network', s: 'The only route left leads to another AS.', d: 'M3 13V8a3 3 0 0 1 3-3h7M10 2l3 3-3 3',
+             p: 'Networks doing ROV fall back to a route announced by a different AS. Traffic arrives only if that network passes it on.' },
+    same: { t: 'Falls back to a valid route', s: 'A larger route to the same AS remains.', d: 'M3 8.5L6.5 12L13 4.5',
+            p: 'Networks doing ROV drop this route and use a larger one to the same AS. The addresses should stay reachable, possibly by a different path.' }
+  };
+  const icon = k => {
+    const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    s.setAttribute('viewBox', '0 0 16 16'); s.setAttribute('class', 'ri-ic ' + k); s.setAttribute('aria-hidden', 'true');
+    p.setAttribute('d', G[k].d); p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'currentColor'); p.setAttribute('stroke-width', '2.2'); p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round');
+    s.append(p); return s;
+  };
+  const asl = (n, name) => el('span', {}, el('a', { href: 'https://bgp.tools/as/' + Number(n), target: '_blank', rel: 'noopener', text: 'AS' + n }), name ? ' ' + name : '');
+  const when = (t, tz) => new Intl.DateTimeFormat('en-GB', { timeZone: tz, weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(t));
+  let data = null, pick = null;
+
+  fetch('data/{{cc}}_rov_impact.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(j => { data = j; head(); tiles(); list(); $('q').addEventListener('input', list); })
+    .catch(() => { $('take').textContent = 'The data could not be loaded. Try reloading the page.'; });
+
+  const count = k => data.prefixes.filter(p => p.impact === k);
+  const nsites = a => a.reduce((s, p) => s + p.sites.length, 0);
+  function head() {
+    const P = data.prefixes, m = data.meta, dk = count('dark'), ot = count('other');
+    $('take').textContent = '';
+    if (!P.length) $('take').append('No invalid routes right now.');
+    else $('take').append(el('b', { text: pl(P.length, 'prefix').replace('prefixs', 'prefixes') }), ` ${P.length === 1 ? 'fails' : 'fail'} route origin validation. `,
+      el('b', { text: dk.length ? `${fmt(dk.length)} of them ${dk.length === 1 ? 'becomes' : 'become'} unreachable` : 'None of them becomes unreachable' }), ' from networks that enforce it',
+      dk.length ? `, with ${pl(nsites(dk), 'known website')}` : '', ot.length ? `, and ${fmt(ot.length)} may end up at another network.` : '.');
+    $('meta').textContent = `Checked ${when(m.generated, m.country.tz)} ({{ADJ}} time). Updated by hand while this is a preview.`;
+    $('m-inv').textContent = m.invalid_peers; $('m-route').textContent = m.route_peers;
+    const w = m.websites || {}, s = [];
+    if (w.brreg) s.push(w.brreg.ok ? `Brønnøysund register: ${fmt(w.brreg.hosts)} registered websites, ${fmt(w.brreg.resolved)} of them found in DNS.` : 'The Brønnøysund register could not be read this time.');
+    if (w.shodan) s.push(w.shodan.ok ? `Shodan InternetDB: ${fmt(w.shodan.addresses)} addresses checked, ${fmt(w.shodan.with_web)} with an open web port.` : 'Shodan InternetDB did not answer this time.');
+    if (w.ptr) s.push(`Reverse DNS: ${fmt(w.ptr.with_name)} of ${fmt(w.ptr.addresses)} addresses have a name.`);
+    $('src').textContent = s.length ? 'This run: ' + s.join(' ') : '';
+  }
+  function tiles() {
+    $('tiles').textContent = '';
+    ['dark', 'other', 'same'].forEach(k => {
+      const c = count(k), n = nsites(c);
+      const b = el('button', { type: 'button', class: 'ri-tile', 'aria-pressed': String(pick === k) },
+        el('span', { class: 'n', text: fmt(c.length) }), el('span', { class: 't' }, icon(k), G[k].t),
+        el('span', { class: 's', text: G[k].s + (c.length ? ` ${pl(n, 'known website')}.` : '') }));
+      b.addEventListener('click', () => { pick = pick === k ? null : k; tiles(); list(); });
+      $('tiles').append(b);
+    });
+  }
+  const hay = p => [p.prefix, 'as' + p.origin, p.origin_name, p.holder && p.holder.name, p.holder && p.holder.netname, p.allocation && p.allocation.name,
+    p.fallback && 'as' + p.fallback.origin, p.fallback && p.fallback.name, ...p.sites.flatMap(s => [s.host, s.org]), ...p.hosts.map(h => h.host)].filter(Boolean).join(' ').toLowerCase();
+  function list() {
+    const q = $('q').value.trim().toLowerCase(), box = $('list'); box.textContent = ''; let any = false;
+    ['dark', 'other', 'same'].forEach(k => {
+      if (pick && pick !== k) return;
+      const c = count(k).filter(p => !q || hay(p).includes(q)); if (!c.length) return; any = true;
+      box.append(el('div', { class: 'ri-group' }, el('h2', {}, icon(k), G[k].t), el('p', { text: G[k].p })), c.map(card));
+    });
+    if (!any) box.append(el('div', { class: 'ri-empty', text: data.prefixes.length ? 'No prefixes match.' : 'No invalid routes right now.' }));
+  }
+  function step(cls, small, main, sub) { return el('div', { class: 'ri-step ' + cls }, el('small', { text: small }), el('b', { text: main }), el('small', {}, sub)); }
+  function flow(p) {
+    const f = p.fallback, st = f && (f.state === 'V' ? 'RPKI-valid' : 'no ROA, accepted');
+    const end = p.impact === 'dark' ? step('', 'Route left', 'None', p.more_cover ? `Smaller routes cover ${p.more_cover}% of the addresses` : 'Traffic is discarded')
+      : step('', `Route left (${st})`, f.prefix, ['announced by ', asl(f.origin, f.name)]);
+    return el('div', { class: 'ri-flow' }, step('drop', 'Dropped by ROV', p.prefix, ['announced by ', asl(p.origin, p.origin_name)]), el('span', { class: 'ri-arrow', 'aria-hidden': 'true', text: '→' }), end);
+  }
+  function why(p) {
+    const L = p.prefix.split('/')[1];
+    if (p.why === 'maxLength') { const r = p.roas.filter(x => x.asn === p.origin), m = Math.max(...r.map(x => x.maxlen)); return `The ROA allows AS${p.origin} to announce prefixes down to /${m}, but this one is a /${L}.`; }
+    const as = [...new Set(p.roas.map(x => x.asn))];
+    if (as.every(a => a === 0)) return 'The ROA is for AS0, which means nobody may announce these addresses.';
+    return `The ROA is for ${as.filter(a => a).map(a => 'AS' + a + ((p.roas.find(x => x.asn === a) || {}).name ? ' ' + p.roas.find(x => x.asn === a).name : '')).join(', ')}, not for AS${p.origin}.`;
+  }
+  function fix(p) {
+    const L = p.prefix.split('/')[1], roa = `add a ROA for ${p.prefix} with AS${p.origin} and maxLength ${L}`;
+    return p.why === 'maxLength' ? `The address holder can ${roa}. Or AS${p.origin} can stop announcing it.`
+      : `If AS${p.origin} is meant to announce it, the address holder can ${roa}. If not, AS${p.origin} should withdraw the route.`;
+  }
+  const roaTxt = p => p.roas.map(r => `${r.prefix} AS${r.asn} max /${r.maxlen}`).join('; ');
+  function names(rows, n, empty) {
+    if (!rows.length) return el('span', { class: 'sub', text: empty });
+    const ul = el('ul', { class: 'ri-sites' }), box = el('div', {}, ul);
+    const li = r => el('li', {}, el('span', { text: r.host, title: r.ips.join(', ') }), el('span', { class: 'o', text: r.org ? r.org + (r.org_more ? ` and ${fmt(r.org_more)} more` : '') : '' }));
+    rows.slice(0, n).forEach(r => ul.append(li(r)));
+    if (rows.length > n) { const b = el('button', { type: 'button', class: 'ri-more', text: `Show all ${fmt(rows.length)}` }); b.addEventListener('click', () => { rows.slice(n).forEach(r => ul.append(li(r))); b.remove(); }); box.append(b); }
+    return box;
+  }
+  function card(p) {
+    const h = p.holder, dl = el('dl', { class: 'ri-dl' });
+    const row = (t, ...v) => dl.append(el('dt', { text: t }), el('dd', {}, v));
+    row('Held by', h && h.name ? h.name : 'Not found', h && el('span', { class: 'sub', text: [h.netname, h.range && h.range !== p.prefix ? 'registered as ' + h.range : null, h.country, h.registry].filter(Boolean).join(' · ') }));
+    if (p.allocation) row('Allocated to', p.allocation.name, el('span', { class: 'sub', text: p.allocation.range }));
+    row('Why it fails', why(p), el('span', { class: 'sub', text: 'ROA: ' + roaTxt(p) }));
+    row('Fix', fix(p));
+    if (p.impact === 'other') row('Will it arrive?', p.fallback_is_neighbour ? `AS${p.fallback.origin} is directly connected to AS${p.origin}, so it can probably deliver the traffic.` : `No direct connection between AS${p.fallback.origin} and AS${p.origin} was seen, so traffic may stop there.`);
+    const sh = Math.min(100, 100 * p.peers / Math.max(1, p.peers_typical)), bar = el('span', { class: 'ri-bar', 'aria-hidden': 'true' }, el('i')); bar.firstChild.style.width = sh + '%';
+    row('Seen today by', bar, `${fmt(p.peers)} RIS peers`, el('span', { class: 'sub', text: `A normal route is seen by about ${fmt(p.peers_typical)}. The rest is a sign of how many networks already drop it.` }));
+    row(`Known websites (${fmt(p.sites.length)})`, names(p.sites, 8, p.enumerated ? 'None found.' : p.version === 6 ? 'None found. IPv6 addresses cannot be tried one by one.' : 'None found. The prefix is too large to check every address.'));
+    if (p.hosts.length) row('Other names', el('details', {}, el('summary', { text: `${pl(p.hosts.length, 'host name')} without a known website` }), names(p.hosts, 40, '')));
+    return el('article', { class: 'ri-card' }, el('div', { class: 'ri-h' }, el('h3', { text: p.prefix }), el('span', { class: 'by', text: [p.addresses ? pl(p.addresses, 'address').replace('addresss', 'addresses') : null, p.asn_in_country ? null : 'announced from abroad'].filter(Boolean).join(' · ') })), flow(p), dl);
+  }
+})();
+</script>
+</body>
+</html>

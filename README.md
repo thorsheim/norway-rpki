@@ -63,6 +63,21 @@ Every announcement is validated per RFC 6811 against every VRP worldwide.
   snapshot the next run compares against, and `<cc>_changes.json` what changed since the
   previous run.
 
+## ROV impact preview
+
+https://rpki.thorsheim.net/preview/rov-impact/ (Norway only, not linked from the site) lists
+RPKI-invalid routes by what happens in networks that enforce ROV: addresses that go dark, that
+may reach another network, or that fall back to a valid route, with the address holder and known
+websites. Refresh it by starting the workflow "ROV impact preview (manual)".
+
+It is separate from everything else: the daily update and the other pages do not use it.
+**To remove it**, delete these and push:
+
+    git rm -r scripts/rov_impact.py scripts/rov_impact_page.py site/rov-impact.html \
+              .github/workflows/rov-impact.yml docs/preview
+
+The tag `before-rov-impact` marks the last version without it.
+
 ## Security
 
 - The pages only render outside data as text (network names come from public registries and are
